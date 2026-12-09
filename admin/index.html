@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>출결 관리 — CLASS ARCHIVE</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
+  <link rel="stylesheet" href="../css/style.css?v=11">
+</head>
+<body class="page-att">
+  <!-- 사이트 어디에서도 링크하지 않는 페이지. 주소창에 /admin 을 직접 입력해서 들어온다.
+       출결 기록은 이 브라우저(localStorage)에만, 관리자 비밀번호로 암호화되어 저장된다. 파일 · 깃허브에는 올라가지 않는다. -->
+
+  <!-- ============ 잠금 화면 ============ -->
+  <main class="gate" id="gate">
+    <div class="gate__box">
+      <p class="label">Admin · Attendance</p>
+      <h1 class="gate__title" id="gateTitle">출결 관리</h1>
+      <p class="gate__desc" id="gateDesc">관리자 비밀번호를 입력하세요.</p>
+      <form class="gate__form" id="gateForm" novalidate>
+        <label for="gatePw" class="sr-only">관리자 비밀번호</label>
+        <input type="password" id="gatePw" class="modal__input" placeholder="Password" autocomplete="current-password">
+        <label for="gatePw2" class="sr-only">비밀번호 확인</label>
+        <input type="password" id="gatePw2" class="modal__input" placeholder="Password 확인" autocomplete="new-password" hidden>
+        <p class="modal__msg" id="gateMsg" role="alert"></p>
+        <button type="submit" class="btn btn--ink btn--block" id="gateBtn">열기</button>
+      </form>
+      <p class="gate__note" id="gateNote"></p>
+      <button type="button" class="gate__reset" id="gateReset" hidden>비밀번호를 잊었어요 (모든 출결 기록 삭제)</button>
+    </div>
+  </main>
+
+  <!-- ============ 출결 관리 ============ -->
+  <div class="att" id="app" hidden>
+    <header class="att__bar">
+      <div class="container att__barin">
+        <p class="att__brand"><strong>출결 관리</strong><span>CLASS ARCHIVE · 관리자 전용</span></p>
+        <label class="att__cohort"><span class="sr-only">기수</span><select id="cohortSel"></select></label>
+        <button type="button" class="btn btn--line btn--sm" id="lockBtn">잠그기</button>
+      </div>
+      <nav class="container att__tabs" role="tablist" aria-label="출결 메뉴">
+        <button type="button" role="tab" class="tab is-active" aria-selected="true" data-tab="daily">일일 출결</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-tab="month">월별 현황</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-tab="roster">명단 · 기수</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-tab="backup">백업 · 설정</button>
+      </nav>
+    </header>
+
+    <main class="container att__main">
+      <!-- 일일 출결 -->
+      <section class="att__panel" data-panel="daily" aria-label="일일 출결">
+        <div class="att__head">
+          <div class="att__date">
+            <button type="button" class="icon-btn icon-btn--line" id="dayPrev" aria-label="이전 수업일">←</button>
+            <label><span class="sr-only">날짜</span><input type="date" id="dayInput"></label>
+            <button type="button" class="icon-btn icon-btn--line" id="dayNext" aria-label="다음 수업일">→</button>
+            <span class="att__dayinfo" id="dayInfo"></span>
+          </div>
+          <div class="att__actions">
+            <button type="button" class="btn btn--line btn--sm" id="allPresent">미입력 모두 출석</button>
+          </div>
+        </div>
+        <p class="att__sum" id="daySum" aria-live="polite"></p>
+        <p class="att__hint" id="dayRule"></p>
+        <ul class="att__list" id="dayList"></ul>
+      </section>
+
+      <!-- 월별 현황 -->
+      <section class="att__panel" data-panel="month" aria-label="월별 현황" hidden>
+        <div class="att__head">
+          <div class="att__date">
+            <button type="button" class="icon-btn icon-btn--line" id="monPrev" aria-label="이전 달">←</button>
+            <label><span class="sr-only">월</span><input type="month" id="monInput"></label>
+            <button type="button" class="icon-btn icon-btn--line" id="monNext" aria-label="다음 달">→</button>
+          </div>
+          <div class="att__actions">
+            <label class="att__check"><input type="checkbox" id="ruleConv" checked> 지각 · 조퇴 · 외출 3회 = 결석 1일</label>
+            <button type="button" class="btn btn--line btn--sm" id="csvDetailBtn">일일 상세 CSV</button>
+            <button type="button" class="btn btn--ink btn--sm" id="csvBtn">월별 현황 CSV</button>
+          </div>
+        </div>
+        <div class="att__tablewrap"><table class="att__table" id="monTable"></table></div>
+        <p class="att__legend" id="legend"></p>
+        <p class="att__hint">칸에 마우스를 올리면 입실 · 퇴실 시간과 사유가 보여요. 출석률 = (입력된 수업일 − 결석 − 환산 결석) ÷ 입력된 수업일. 공결은 출석으로 계산해요. 공식 출결과 장려금 기준은 HRD-Net 기록과 기관 규정을 따르세요.</p>
+      </section>
+
+      <!-- 명단 · 기수 -->
+      <section class="att__panel" data-panel="roster" aria-label="명단과 기수" hidden>
+        <div class="att__grid2">
+          <div class="att__card">
+            <h2 class="att__h">기수 정보</h2>
+            <form class="form" id="cohortForm" novalidate>
+              <div class="field__row">
+                <label class="field"><span>기수명</span><input type="text" name="name" maxlength="20" required></label>
+                <div class="field"><span>수업 요일</span>
+                  <div class="seg att__days" id="cohortDays"></div>
+                </div>
+              </div>
+              <div class="field__row">
+                <label class="field"><span>개강일</span><input type="date" name="start"></label>
+                <label class="field"><span>종강일</span><input type="date" name="end"></label>
+              </div>
+              <div class="field__row">
+                <label class="field"><span>수업 시작 (이후 입실 = 지각)</span><input type="time" name="tin" value="09:00"></label>
+                <label class="field"><span>수업 종료 (이전 퇴실 = 조퇴)</span><input type="time" name="tout" value="18:00"></label>
+              </div>
+              <p class="modal__msg" id="cohortMsg" role="alert"></p>
+              <div class="form__btns">
+                <button type="button" class="btn btn--line" id="cohortNew">+ 새 기수</button>
+                <button type="button" class="btn btn--line" id="cohortDel">이 기수 삭제</button>
+                <button type="submit" class="btn btn--ink">기수 저장</button>
+              </div>
+            </form>
+          </div>
+          <div class="att__card">
+            <h2 class="att__h">훈련생 명단 <small id="rosterCount"></small></h2>
+            <form class="form" id="addForm" novalidate>
+              <label class="field"><span>이름 추가 (한 줄에 한 명씩)</span><textarea name="names" rows="4" placeholder="홍길동&#10;김철수"></textarea></label>
+              <div class="form__btns"><button type="submit" class="btn btn--ink">명단에 추가</button></div>
+            </form>
+            <ol class="att__roster" id="roster"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 백업 · 설정 -->
+      <section class="att__panel" data-panel="backup" aria-label="백업과 설정" hidden>
+        <div class="att__grid2">
+          <div class="att__card">
+            <h2 class="att__h">백업</h2>
+            <p class="att__p">기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 다른 컴퓨터를 쓰면 보이지 않으니 <strong>주 1회 이상 백업</strong>해 두세요. 백업 파일은 암호화되어 있어서, 같은 관리자 비밀번호로만 열려요.</p>
+            <div class="form__btns">
+              <button type="button" class="btn btn--ink" id="backupBtn">암호화 백업 받기</button>
+              <label class="btn btn--line">백업 불러오기<input type="file" id="restoreInput" accept=".json,application/json" hidden></label>
+            </div>
+            <p class="att__p att__muted" id="lastBackup"></p>
+          </div>
+          <div class="att__card">
+            <h2 class="att__h">관리자 비밀번호 변경</h2>
+            <form class="form" id="pwForm" novalidate>
+              <label class="field"><span>지금 비밀번호</span><input type="password" name="cur" autocomplete="current-password"></label>
+              <div class="field__row">
+                <label class="field"><span>새 비밀번호 (8자 이상)</span><input type="password" name="pw1" autocomplete="new-password"></label>
+                <label class="field"><span>새 비밀번호 확인</span><input type="password" name="pw2" autocomplete="new-password"></label>
+              </div>
+              <p class="modal__msg" id="pwMsg" role="alert"></p>
+              <div class="form__btns"><button type="submit" class="btn btn--ink">비밀번호 변경</button></div>
+            </form>
+            <p class="att__p att__muted">30분 동안 아무 조작이 없으면 자동으로 잠겨요.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <script src="../js/data.js?v=10"></script>
+  <script src="admin.js?v=11"></script>
+</body>
+</html>
