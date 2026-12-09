@@ -127,7 +127,7 @@ $(function () {
         '<p class="lockbox__desc">수업자료 페이지에서 기수 비밀번호를 입력하면 여기에도 최근 자료가 보여요.</p>' +
         '<a href="archive.html" class="btn btn--ink" style="margin-top:24px">비밀번호 입력하러 가기 <span class="arr" aria-hidden="true">→</span></a></li>');
     } else {
-      var cls = myPosts().slice(0, 5);
+      var cls = myPosts().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).slice(0, 5);
       $('#latestClassList').html(cls.length ? $.map(cls, function (p, i) { return noAdmin(CA.rowHtml(p, i)); }).join('')
         : '<li class="flist__empty">아직 올라온 ' + CA.esc(name) + ' 수업자료가 없어요.</li>');
     }

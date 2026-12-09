@@ -128,3 +128,5 @@
   }
   .modal__msg { min-height: 20px; margin-top: 10px; }
 }
+.frow__dlabel { display: block; @include label; font-size: 10px; margin-bottom: 2px; }
+.flist__head ~ .flist .frow__dlabel { @media (min-width: 1025px) { display: none; } }

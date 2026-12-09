@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body class="page-sub" data-board="class">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -89,7 +89,7 @@
 
     <section class="archive" aria-label="자료 목록">
       <div class="container">
-        <div class="flist__head" aria-hidden="true"><span>No</span><span>자료</span><span>첨부파일</span><span>등록일</span><span style="text-align:right">미리보기 · 다운로드</span></div>
+        <div class="flist__head" aria-hidden="true"><span>No</span><span>자료</span><span>첨부파일</span><span>수업일</span><span style="text-align:right">미리보기 · 다운로드</span></div>
         <ul class="flist" id="fileList"></ul>
       </div>
     </section>
@@ -140,6 +140,9 @@
         <input type="hidden" name="id">
         <div class="field__row">
           <label class="field"><span>기수</span><select name="cohort"></select></label>
+          <label class="field"><span>수업일</span><input type="date" name="cdate" required></label>
+        </div>
+        <div class="field__row">
           <div class="field"><span>분류 (여러 개 선택 가능)</span>
             <div class="seg">
               <input type="checkbox" name="cats" id="pc1" value="html" checked><label for="pc1">HTML</label>
@@ -186,8 +189,8 @@
   <p class="admin-badge admin-only">관리자 모드 <button type="button" class="js-admin">로그아웃</button></p>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-  <script src="js/data.js?v=7"></script>
-  <script src="js/common.js?v=7"></script>
-  <script src="js/board.js?v=7"></script>
+  <script src="js/data.js?v=8"></script>
+  <script src="js/common.js?v=8"></script>
+  <script src="js/board.js?v=8"></script>
 </body>
 </html>

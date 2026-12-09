@@ -2168,6 +2168,23 @@ a:hover .thumb code, a:hover .thumb img {
   margin-top: 10px;
 }
 
+.frow__dlabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+
+@media (min-width: 1025px) {
+  .flist__head ~ .flist .frow__dlabel {
+    display: none;
+  }
+}
+
 .admin-only {
   display: none !important;
 }
@@ -2329,7 +2346,7 @@ a:hover .thumb code, a:hover .thumb img {
   color: #5E5A54;
   letter-spacing: 0.14em;
 }
-.field input[type=text], .field input[type=url], .field input[type=password], .field select, .field textarea {
+.field input[type=text], .field input[type=url], .field input[type=password], .field input[type=date], .field select, .field textarea {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #D7D0C4;
@@ -2339,7 +2356,7 @@ a:hover .thumb code, a:hover .thumb img {
   font-size: 16px;
   color: #1C1C1C;
 }
-.field input[type=text]:focus, .field input[type=url]:focus, .field input[type=password]:focus, .field select:focus, .field textarea:focus {
+.field input[type=text]:focus, .field input[type=url]:focus, .field input[type=password]:focus, .field input[type=date]:focus, .field select:focus, .field textarea:focus {
   outline: none;
   border-color: #1C1C1C;
   box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.6);

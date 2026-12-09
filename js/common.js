@@ -132,7 +132,7 @@
         '<h2 class="frow__title">' + CA.esc(p.title) + '</h2>' +
         (p.desc ? '<p class="frow__desc">' + CA.esc(p.desc) + '</p>' : '') +
       '</div>' + info +
-      '<time class="frow__date" datetime="' + CA.esc(p.date) + '">' + CA.fmtDate(p.date) + '</time>' +
+      '<time class="frow__date" datetime="' + CA.esc(p.date) + '">' + (p.cohort ? '<span class="frow__dlabel">수업일</span>' : '') + CA.fmtDate(p.date) + '</time>' +
       '<div class="frow__btns">' +
         (canPreview ? '<button type="button" class="btn btn--line btn--sm js-preview" data-id="' + id + '">미리보기 <span class="arr" aria-hidden="true">↗</span></button>' : '') +
         (link ? '<a class="btn ' + (hasFile ? 'btn--line' : 'btn--ink') + ' btn--sm" href="' + CA.esc(link) + '" target="_blank" rel="noopener noreferrer">바로가기 <span class="arr" aria-hidden="true">↗</span><span class="sr-only">(새 창)</span></a>' : '') +

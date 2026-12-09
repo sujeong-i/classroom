@@ -20,6 +20,8 @@ $(function () {
   var cohort = isClass ? CA.currentCohort(params.get('cohort')) : null;
 
   function inScope(p) { return !isClass || p.cohort === cohort; }
+  // 수업자료는 수업일 최신순
+  function sorted(list) { return isClass ? list.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }) : list; }
   function matches(p, q) {
     if (!q) return true;
     return ((p.title || '') + ' ' + (p.desc || '') + ' ' + (p.fileName || '') + ' ' + (p.url || '')).toLowerCase().indexOf(q) > -1;
@@ -149,7 +151,7 @@ $(function () {
       setTimeout(function () { var el = document.getElementById('cohortPw'); if (el) el.focus({ preventScroll: true }); }, 0);
       return;
     }
-    var posts = $.grep(getAll(), inScope), q = $.trim($q.val()).toLowerCase();
+    var posts = sorted($.grep(getAll(), inScope)), q = $.trim($q.val()).toLowerCase();
     var items = $.grep(posts, function (p) { return CA.hasCat(p, cat) && matches(p, q); });
     $list.html(items.length ? $.map(items, isClass ? CA.rowHtml : CA.cardHtml).join('') :
       '<li class="' + (isClass ? 'flist__empty' : 'ggrid__empty') + '">' + (q ? '"' + CA.esc(q) + '" 검색 결과가 없어요.' : '아직 올라온 자료가 없어요.') + '</li>');
@@ -184,6 +186,7 @@ $(function () {
     $form[0].reset(); $('#postMsg').text('');
     fv('id').val(p ? p.id : '');
     if (isClass) {
+      fv('cdate').val(CA.today());
       fv('cohort').html($.map(CA.cohorts(), function (c) { return '<option value="' + CA.esc(c.id) + '">' + CA.esc(c.name) + '</option>'; }).join(''))
         .val(p ? p.cohort : cohort);
     } else if (cat !== 'all') {
@@ -191,6 +194,7 @@ $(function () {
     }
     if (p) {
       fv('cats').each(function () { this.checked = $.inArray(this.value, p.cats || []) > -1; });
+      fv('cdate').val(p.date);
       fv('title').val(p.title); fv('desc').val(p.desc); fv('glyph').val(p.glyph); fv('preview').val(p.preview); fv('url').val(p.url);
       $('#fileHint').text(p.fileName ? '지금 파일: ' + p.fileName + ' — 새 파일을 고르면 바뀌어요.' : FILE_HINT);
     } else {
@@ -232,7 +236,11 @@ $(function () {
       id: id || CA.uid(), cats: cats, title: title, desc: $.trim(fv('desc').val()),
       glyph: $.trim(fv('glyph').val() || ''), preview: preview, url: url, date: old ? old.date : CA.today()
     });
-    if (isClass) data.cohort = fv('cohort').val();
+    if (isClass) {
+      data.cohort = fv('cohort').val();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fv('cdate').val())) { $msg.text('수업일을 선택하세요.'); fv('cdate').trigger('focus'); return; }
+      data.date = fv('cdate').val();
+    }
     $('#postSubmit').prop('disabled', true).text('저장 중…');
 
     $.when(file ? CA.readFile(file) : null, thumb ? CA.resizeImage(thumb) : null).done(function (fileUrl, thumbUrl) {

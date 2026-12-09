@@ -49,7 +49,7 @@
 .field {
   display: grid; gap: 8px;
   > span { @include label; font-size: 11px; color: $c-ink-2; letter-spacing: .14em; }
-  input[type='text'], input[type='url'], input[type='password'], select, textarea {
+  input[type='text'], input[type='url'], input[type='password'], input[type='date'], select, textarea {
     width: 100%; padding: 12px 14px; border: 1px solid $c-line; border-radius: $radius-sm; background: $c-paper; font: inherit; font-size: 16px; color: $c-ink;
     &:focus { outline: none; border-color: $c-ink; box-shadow: 0 0 0 3px rgba($c-tool, .6); }
   }
