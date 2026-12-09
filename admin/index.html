@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
-  <link rel="stylesheet" href="../css/style.css?v=11">
+  <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
 <body class="page-att">
   <!-- 사이트 어디에서도 링크하지 않는 페이지. 주소창에 /admin 을 직접 입력해서 들어온다.
@@ -24,15 +24,21 @@
       <h1 class="gate__title" id="gateTitle">출결 관리</h1>
       <p class="gate__desc" id="gateDesc">관리자 비밀번호를 입력하세요.</p>
       <form class="gate__form" id="gateForm" novalidate>
+        <label for="gateCode" class="sr-only">복구 코드</label>
+        <input type="text" id="gateCode" class="modal__input gate__code" placeholder="복구 코드 20자리" autocomplete="off" autocapitalize="characters" spellcheck="false" hidden>
         <label for="gatePw" class="sr-only">관리자 비밀번호</label>
         <input type="password" id="gatePw" class="modal__input" placeholder="Password" autocomplete="current-password">
         <label for="gatePw2" class="sr-only">비밀번호 확인</label>
-        <input type="password" id="gatePw2" class="modal__input" placeholder="Password 확인" autocomplete="new-password" hidden>
+        <input type="password" id="gatePw2" class="modal__input" placeholder="새 비밀번호 확인" autocomplete="new-password" hidden>
         <p class="modal__msg" id="gateMsg" role="alert"></p>
         <button type="submit" class="btn btn--ink btn--block" id="gateBtn">열기</button>
       </form>
       <p class="gate__note" id="gateNote"></p>
-      <button type="button" class="gate__reset" id="gateReset" hidden>비밀번호를 잊었어요 (모든 출결 기록 삭제)</button>
+      <div class="gate__links">
+        <button type="button" class="gate__link" id="gateForgot" hidden>비밀번호를 잊으셨나요? <b>비밀번호 찾기</b></button>
+        <button type="button" class="gate__link" id="gateBack" hidden>← 비밀번호 입력으로 돌아가기</button>
+        <button type="button" class="gate__reset" id="gateReset" hidden>복구 코드도 없어요 (모든 출결 기록 삭제 후 새로 시작)</button>
+      </div>
     </div>
   </main>
 
@@ -153,16 +159,36 @@
               <div class="form__btns"><button type="submit" class="btn btn--ink">비밀번호 변경</button></div>
             </form>
             <p class="att__p att__muted">30분 동안 아무 조작이 없으면 자동으로 잠겨요.</p>
+            <h2 class="att__h" style="margin-top:40px">복구 코드</h2>
+            <p class="att__p">비밀번호를 잊었을 때 잠금 화면의 [비밀번호 찾기]에서 쓰는 코드예요. 잃어버렸거나 다른 사람이 봤다면 새로 만드세요. 새로 만들면 예전 코드는 쓸 수 없어요.</p>
+            <div class="form__btns"><button type="button" class="btn btn--line" id="rcNewBtn">복구 코드 새로 만들기</button></div>
           </div>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- ============ 복구 코드 안내 ============ -->
+  <div class="modal" id="rcModal" role="dialog" aria-modal="true" aria-labelledby="rcTitle" hidden>
+    <div class="modal__dim"></div>
+    <div class="modal__box">
+      <p class="modal__file">Recovery Code</p>
+      <h2 class="modal__title" id="rcTitle">복구 코드를 <strong>보관하세요</strong></h2>
+      <p class="modal__desc">관리자 비밀번호를 잊었을 때 이 코드로 새 비밀번호를 정할 수 있어요. <b>이 화면을 닫으면 다시 볼 수 없어요.</b> 종이에 적거나 파일로 저장해 두세요.</p>
+      <p class="rc__code" id="rcCode"></p>
+      <div class="form__btns rc__btns">
+        <button type="button" class="btn btn--line btn--sm" id="rcCopy">복사</button>
+        <button type="button" class="btn btn--line btn--sm" id="rcFile">텍스트 파일로 받기</button>
+      </div>
+      <label class="att__check rc__check"><input type="checkbox" id="rcSaved"> 복구 코드를 안전한 곳에 저장했어요</label>
+      <button type="button" class="btn btn--ink btn--block" id="rcDone" disabled>확인</button>
+    </div>
+  </div>
+
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
   <script src="../js/data.js?v=10"></script>
-  <script src="admin.js?v=11"></script>
+  <script src="admin.js?v=12"></script>
 </body>
 </html>

@@ -3479,3 +3479,68 @@ a:hover .thumb code, a:hover .thumb img {
 .gate[hidden], .att[hidden], .att__panel[hidden] {
   display: none !important;
 }
+
+.gate__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.gate__link {
+  font-size: 14px;
+  color: #5E5A54;
+}
+.gate__link b {
+  color: #1C1C1C;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gate__link:hover {
+  color: #1C1C1C;
+}
+.gate__link[hidden] {
+  display: none;
+}
+
+.gate__code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gate__code[hidden] {
+  display: none;
+}
+
+.gate__form [hidden] {
+  display: none;
+}
+
+.rc__code {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #F2EDE4;
+  text-align: center;
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
+.rc__btns {
+  margin-top: 12px;
+  justify-content: center;
+}
+
+.rc__check {
+  margin: 24px 0 16px;
+}
+
+#rcModal .btn[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -16,7 +16,7 @@ $(function () {
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var IDLE_MS = 30 * 60 * 1000;
 
-  var key = null, salt = null, db = null, saveTimer = null, idleTimer = null;
+  var db = null, saveTimer = null, idleTimer = null;
 
   /* ---------- 공통 ---------- */
   function esc(s) { return $('<div>').text(s == null ? '' : s).html(); }
@@ -28,73 +28,131 @@ $(function () {
   var toastT;
   function toast(m) { var $t = $('#toast').text(m).addClass('is-show'); clearTimeout(toastT); toastT = setTimeout(function () { $t.removeClass('is-show'); }, 2200); }
 
-  /* ---------- 암호화 ---------- */
+  /* ---------- 암호화 ----------
+   * 출결 데이터는 무작위 데이터 키(DEK)로 잠그고, 그 DEK 를
+   *   ① 관리자 비밀번호  ② 복구 코드
+   * 두 가지로 각각 따로 잠가 둔다. 비밀번호를 잊어도 복구 코드로 DEK 를 꺼내 새 비밀번호를 정할 수 있다.
+   */
   var te = new TextEncoder(), td = new TextDecoder();
+  var dekRaw = null, box = null;           // box = 저장된 묶음 (pw / rc 로 잠긴 DEK + 암호화된 데이터)
   function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
   function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-  function derive(pw, saltBytes) {
-    return crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+  function rnd(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+  function derive(secret, saltBytes) {
+    return crypto.subtle.importKey('raw', te.encode(secret), 'PBKDF2', false, ['deriveKey']).then(function (base) {
       return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: saltBytes, iterations: 250000, hash: 'SHA-256' },
         base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     });
   }
-  function seal(obj, k, s) {
-    var iv = crypto.getRandomValues(new Uint8Array(12));
-    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, te.encode(JSON.stringify(obj))).then(function (ct) {
-      return { app: 'class-archive-attendance', v: 1, salt: b64(s), iv: b64(iv), ct: b64(ct) };
-    });
+  function aesKey(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  function wrap(raw, secret) {
+    var s = rnd(16), iv = rnd(12);
+    return derive(secret, s).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, raw); })
+      .then(function (ct) { return { salt: b64(s), iv: b64(iv), ct: b64(ct) }; });
   }
-  function open(box, pw) {
-    var s = unb64(box.salt);
-    return derive(pw, s).then(function (k) {
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, k, unb64(box.ct)).then(function (pt) {
-        return { key: k, salt: s, data: JSON.parse(td.decode(pt)) };
-      });
-    });
+  function unwrap(w, secret) {
+    return derive(secret, unb64(w.salt)).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(w.iv) }, k, unb64(w.ct)); })
+      .then(function (raw) { return new Uint8Array(raw); });
+  }
+  function sealData(obj, raw) {
+    var iv = rnd(12);
+    return aesKey(raw).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, te.encode(JSON.stringify(obj))); })
+      .then(function (ct) { return { iv: b64(iv), ct: b64(ct) }; });
+  }
+  function openData(b, raw) {
+    return aesKey(raw).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, k, unb64(b.ct)); })
+      .then(function (pt) { return JSON.parse(td.decode(pt)); });
+  }
+  // 예전 형식(v1: 비밀번호로 바로 잠근 데이터) 열기
+  function openLegacy(b, pw) {
+    return derive(pw, unb64(b.salt)).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, k, unb64(b.ct)); })
+      .then(function (pt) { return JSON.parse(td.decode(pt)); });
+  }
+  // 묶음 열기: which = 'pw' | 'rc'  →  { raw, data }
+  function openBox(b, secret, which) {
+    if (!b) return Promise.reject();
+    if (b.v === 1) return which === 'pw' ? openLegacy(b, secret).then(function (d) { return { raw: null, data: d, legacy: true }; }) : Promise.reject();
+    var w = which === 'pw' ? b.kpw : b.krc;
+    if (!w) return Promise.reject();
+    return unwrap(w, secret).then(function (raw) { return openData(b, raw).then(function (d) { return { raw: raw, data: d }; }); });
   }
   function readBox() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } }
+  function writeBox() { try { localStorage.setItem(STORE, JSON.stringify(box)); return true; } catch (e) { toast('저장 공간이 부족해요. 백업 후 정리해 주세요.'); return false; } }
   function persist() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      if (!key) return;
-      seal(db, key, salt).then(function (box) {
-        try { localStorage.setItem(STORE, JSON.stringify(box)); }
-        catch (e) { toast('저장 공간이 부족해요. 백업 후 정리해 주세요.'); }
-      });
+      if (!dekRaw || !box) return;
+      sealData(db, dekRaw).then(function (sd) { box.iv = sd.iv; box.ct = sd.ct; writeBox(); });
     }, 60);
   }
 
+  /* ---------- 복구 코드 ---------- */
+  var RC_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 헷갈리는 0 O 1 I 제외
+  function makeCode() { var a = rnd(20), s = ''; for (var i = 0; i < 20; i++) s += RC_ABC.charAt(a[i] % 32); return s; }
+  function fmtCode(c) { return c.match(/.{1,5}/g).join('-'); }
+  function normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  // 새 묶음 만들기 (새 DEK · 새 복구 코드)  →  복구 코드 반환
+  function freshBox(pw, data) {
+    var raw = rnd(32), code = makeCode();
+    return Promise.all([wrap(raw, pw), wrap(raw, code), sealData(data, raw)]).then(function (r) {
+      box = { app: 'class-archive-attendance', v: 2, kpw: r[0], krc: r[1], iv: r[2].iv, ct: r[2].ct };
+      dekRaw = raw; db = data; writeBox(); return code;
+    });
+  }
+  // 복구 코드 안내 창
+  function showCode(code, then) {
+    var pretty = fmtCode(code);
+    $('#rcCode').text(pretty); $('#rcSaved').prop('checked', false); $('#rcDone').prop('disabled', true);
+    $('#rcModal').prop('hidden', false);
+    $('#rcCopy').off('click').on('click', function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(pretty) : Promise.reject()).then(function () { toast('복구 코드를 복사했어요.'); }, function () { toast('코드를 길게 눌러 직접 복사해 주세요.'); });
+    });
+    $('#rcFile').off('click').on('click', function () {
+      download('출결관리_복구코드.txt', 'CLASS ARCHIVE 출결 관리 복구 코드\r\n\r\n' + pretty + '\r\n\r\n만든 날: ' + today() + '\r\n관리자 비밀번호를 잊었을 때 [비밀번호 찾기]에서 이 코드를 입력하세요.\r\n이 파일은 깃허브 · 공유 폴더에 올리지 마세요.\r\n', 'text/plain;charset=utf-8');
+    });
+    $('#rcDone').off('click').on('click', function () { $('#rcModal').prop('hidden', true); $('#rcCode').text(''); if (then) then(); });
+    setTimeout(function () { $('#rcCopy').trigger('focus'); }, 30);
+  }
+  $('#rcSaved').on('change', function () { $('#rcDone').prop('disabled', !this.checked); });
+
   /* ---------- 잠금 화면 ---------- */
-  var isNew = !readBox();
+  var mode = 'login';   // login | setup | recover
   if (!window.crypto || !crypto.subtle) {
     $('#gateDesc').text('이 브라우저에서는 암호화를 쓸 수 없어요. 최신 Chrome · Edge 로 https 주소에서 열어 주세요.');
     $('#gateForm').hide();
     return;
   }
-  function setupGate() {
-    isNew = !readBox();
+  function setupGate(m) {
+    mode = m || (readBox() ? 'login' : 'setup');
     $('#gateBtn').prop('disabled', false);
-    $('#gatePw, #gatePw2').val('');
+    $('#gatePw, #gatePw2, #gateCode').val('');
     $('#gateMsg').text('');
-    if (isNew) {
+    $('#gateCode').prop('hidden', mode !== 'recover');
+    $('#gatePw2').prop('hidden', mode === 'login');
+    $('#gateForgot').prop('hidden', mode !== 'login');
+    $('#gateBack').prop('hidden', mode !== 'recover');
+    $('#gateReset').prop('hidden', mode !== 'recover');
+    if (mode === 'setup') {
       $('#gateTitle').text('출결 관리 시작하기');
       $('#gateDesc').text('처음 사용하시네요. 출결 기록을 잠글 관리자 비밀번호를 정해 주세요. (8자 이상)');
       $('#gatePw').attr({ placeholder: '새 비밀번호', autocomplete: 'new-password' });
-      $('#gatePw2').prop('hidden', false);
       $('#gateBtn').text('비밀번호 정하고 시작');
-      $('#gateNote').text('비밀번호를 잊으면 기록을 되살릴 수 없어요. 안전한 곳에 적어 두세요.');
-      $('#gateReset').prop('hidden', true);
+      $('#gateNote').text('다음 화면에서 비밀번호를 잊었을 때 쓰는 복구 코드를 알려 드려요.');
+    } else if (mode === 'recover') {
+      $('#gateTitle').text('비밀번호 찾기');
+      $('#gateDesc').text('비밀번호를 정할 때 받은 복구 코드를 입력하고, 새 비밀번호를 정해 주세요.');
+      $('#gatePw').attr({ placeholder: '새 비밀번호 (8자 이상)', autocomplete: 'new-password' });
+      $('#gateBtn').text('새 비밀번호로 바꾸기');
+      $('#gateNote').text('복구 코드도 없다면 기록을 되살릴 수 없어요.');
     } else {
       $('#gateTitle').text('출결 관리');
       $('#gateDesc').text('관리자 비밀번호를 입력하세요.');
       $('#gatePw').attr({ placeholder: 'Password', autocomplete: 'current-password' });
-      $('#gatePw2').prop('hidden', true);
       $('#gateBtn').text('열기');
       $('#gateNote').text('');
-      $('#gateReset').prop('hidden', false);
     }
     $('#app').prop('hidden', true); $('#gate').prop('hidden', false);
-    setTimeout(function () { $('#gatePw').trigger('focus'); }, 30);
+    setTimeout(function () { (mode === 'recover' ? $('#gateCode') : $('#gatePw')).trigger('focus'); }, 30);
   }
   function emptyDb() {
     var cohorts = $.map((window.SITE_DATA && SITE_DATA.cohorts) || [], function (c) {
@@ -103,37 +161,56 @@ $(function () {
     if (!cohorts.length) cohorts = [{ id: uid('a'), name: '1기', start: '', end: '', days: [1, 2, 3, 4, 5], tin: '09:00', tout: '18:00' }];
     return { cohorts: cohorts, students: {}, records: {}, current: cohorts[cohorts.length - 1].id, rule3: true, lastBackup: '' };
   }
+  $('#gateForgot').on('click', function () { setupGate('recover'); });
+  $('#gateBack').on('click', function () { setupGate('login'); });
   $('#gateForm').on('submit', function (e) {
     e.preventDefault();
     var pw = $('#gatePw').val(), $msg = $('#gateMsg'), $btn = $('#gateBtn').prop('disabled', true);
-    function fail(m) { $msg.text(m); $btn.prop('disabled', false); $('#gatePw').val('').trigger('focus'); }
-    if (isNew) {
-      if (pw.length < 8) { fail('8자 이상으로 정해 주세요.'); return; }
-      if (pw !== $('#gatePw2').val()) { fail('비밀번호 확인이 맞지 않아요.'); $('#gatePw2').val(''); return; }
-      salt = crypto.getRandomValues(new Uint8Array(16));
-      derive(pw, salt).then(function (k) { key = k; db = emptyDb(); persist(); enter(); });
+    function fail(m, $f) { $msg.text(m); $btn.prop('disabled', false); ($f || $('#gatePw')).val('').trigger('focus'); }
+    if (mode !== 'login') {
+      if (mode === 'recover' && normCode($('#gateCode').val()).length !== 20) { fail('복구 코드 20자리를 입력하세요.', $('#gateCode')); return; }
+      if (pw.length < 8) { fail('새 비밀번호는 8자 이상으로 정해 주세요.'); return; }
+      if (pw !== $('#gatePw2').val()) { $('#gatePw2').val(''); fail('비밀번호 확인이 맞지 않아요.'); return; }
+    }
+    $msg.text(mode === 'setup' ? '' : '확인하는 중…');
+    if (mode === 'setup') {
+      freshBox(pw, emptyDb()).then(function (code) { showCode(code, enter); });
       return;
     }
-    $msg.text('여는 중…');
-    open(readBox(), pw).then(function (r) { key = r.key; salt = r.salt; db = r.data; enter(); })
-      .catch(function () { fail('비밀번호가 맞지 않아요.'); });
+    if (mode === 'recover') {
+      var b = readBox();
+      openBox(b, normCode($('#gateCode').val()), 'rc').then(function (r) {
+        dekRaw = r.raw; db = r.data; box = b;
+        return wrap(dekRaw, pw).then(function (w) { box.kpw = w; writeBox(); });
+      }).then(function () { toast('새 비밀번호로 바꿨어요.'); enter(); })
+        .catch(function () { fail('복구 코드가 맞지 않아요.', $('#gateCode')); });
+      return;
+    }
+    var cur = readBox();
+    openBox(cur, pw, 'pw').then(function (r) {
+      if (r.legacy) {
+        // 예전 형식 → 복구 코드를 쓸 수 있는 새 형식으로 바꾸고 코드 안내
+        return freshBox(pw, r.data).then(function (code) { showCode(code, enter); });
+      }
+      dekRaw = r.raw; db = r.data; box = cur; enter();
+    }).catch(function () { fail('비밀번호가 맞지 않아요.'); });
   });
   $('#gateReset').on('click', function () {
-    if (!window.confirm('비밀번호 없이 새로 시작하면 이 브라우저의 출결 기록이 모두 지워져요.\n백업 파일이 있어도 그 파일은 예전 비밀번호로만 열려요.\n정말 지울까요?')) return;
+    if (!window.confirm('비밀번호도 복구 코드도 없으면 기록을 되살릴 수 없어요.\n이 브라우저의 출결 기록을 모두 지우고 새로 시작할까요?')) return;
     if (window.prompt('지우려면 "삭제" 라고 입력하세요.') !== '삭제') return;
     localStorage.removeItem(STORE); setupGate(); toast('출결 기록을 지웠어요.');
   });
   function lock(msg) {
-    key = null; db = null; salt = null; clearTimeout(idleTimer);
-    setupGate(); if (msg) toast(msg);
+    dekRaw = null; db = null; box = null; clearTimeout(idleTimer);
+    setupGate('login'); if (msg) toast(msg);
   }
   $('#lockBtn').on('click', function () { lock('잠갔어요.'); });
-  function bumpIdle() { clearTimeout(idleTimer); if (key) idleTimer = setTimeout(function () { lock('30분 동안 사용하지 않아 잠갔어요.'); }, IDLE_MS); }
+  function bumpIdle() { clearTimeout(idleTimer); if (dekRaw) idleTimer = setTimeout(function () { lock('30분 동안 사용하지 않아 잠갔어요.'); }, IDLE_MS); }
   $(document).on('click keydown', bumpIdle);
 
   function enter() {
     $('#gate').prop('hidden', true); $('#app').prop('hidden', false);
-    $('#gatePw, #gatePw2').val('');
+    $('#gatePw, #gatePw2, #gateCode').val('');
     $('#ruleConv').prop('checked', db.rule3 !== false);
     $('#dayInput').val(today()); $('#monInput').val(today().slice(0, 7));
     renderCohortSel(); renderAll(); bumpIdle();
@@ -397,22 +474,23 @@ $(function () {
   function renderBackupInfo() { $('#lastBackup').text(db.lastBackup ? '마지막 백업: ' + db.lastBackup : '아직 백업한 적이 없어요.'); }
   $('#backupBtn').on('click', function () {
     db.lastBackup = today() + ' ' + new Date().toTimeString().slice(0, 5);
-    seal(db, key, salt).then(function (box) {
+    sealData(db, dekRaw).then(function (sd) {
+      box.iv = sd.iv; box.ct = sd.ct; writeBox();
       download('출결백업_' + today() + '.json', JSON.stringify(box), 'application/json');
-      persist(); renderBackupInfo(); toast('암호화 백업을 받았어요.');
+      renderBackupInfo(); toast('암호화 백업을 받았어요.');
     });
   });
   $('#restoreInput').on('change', function () {
     var f = this.files[0]; this.value = ''; if (!f) return;
     var rd = new FileReader();
     rd.onload = function () {
-      var box; try { box = JSON.parse(rd.result); } catch (e) { toast('백업 파일이 아니에요.'); return; }
-      if (!box || box.app !== 'class-archive-attendance') { toast('출결 백업 파일이 아니에요.'); return; }
-      var pw = window.prompt('이 백업을 만들 때의 관리자 비밀번호를 입력하세요.'); if (!pw) return;
-      open(box, pw).then(function (r) {
-        if (!window.confirm('지금 기록을 백업 내용으로 바꿀까요? (현재 비밀번호는 그대로 유지돼요)')) return;
+      var b; try { b = JSON.parse(rd.result); } catch (e) { toast('백업 파일이 아니에요.'); return; }
+      if (!b || (b.app !== 'class-archive-attendance' && b.v !== 1)) { toast('출결 백업 파일이 아니에요.'); return; }
+      var secret = window.prompt('이 백업을 만들 때의 관리자 비밀번호 또는 복구 코드를 입력하세요.'); if (!secret) return;
+      openBox(b, secret, 'pw').catch(function () { return openBox(b, normCode(secret), 'rc'); }).then(function (r) {
+        if (!window.confirm('지금 기록을 백업 내용으로 바꿀까요? (지금 비밀번호 · 복구 코드는 그대로 유지돼요)')) return;
         db = r.data; persist(); renderCohortSel(); renderAll(); toast('백업을 불러왔어요.');
-      }).catch(function () { toast('비밀번호가 맞지 않거나 파일이 손상됐어요.'); });
+      }).catch(function () { toast('비밀번호나 복구 코드가 맞지 않거나 파일이 손상됐어요.'); });
     };
     rd.readAsText(f);
   });
@@ -421,14 +499,18 @@ $(function () {
     var $f = $(this), cur = $f.find('[name=cur]').val(), p1 = $f.find('[name=pw1]').val(), p2 = $f.find('[name=pw2]').val(), $m = $('#pwMsg');
     if (p1.length < 8) { $m.text('새 비밀번호는 8자 이상이어야 해요.'); return; }
     if (p1 !== p2) { $m.text('새 비밀번호 확인이 맞지 않아요.'); return; }
-    open(readBox(), cur).then(function () {
-      var ns = crypto.getRandomValues(new Uint8Array(16));
-      return derive(p1, ns).then(function (k) {
-        key = k; salt = ns;
-        return seal(db, key, salt).then(function (box) { localStorage.setItem(STORE, JSON.stringify(box)); });
-      });
-    }).then(function () { $f[0].reset(); $m.text(''); toast('비밀번호를 바꿨어요. 예전 백업은 예전 비밀번호로 열려요.'); })
+    unwrap(box.kpw, cur).then(function () { return wrap(dekRaw, p1); })
+      .then(function (w) { box.kpw = w; writeBox(); $f[0].reset(); $m.text(''); toast('비밀번호를 바꿨어요. 복구 코드는 그대로예요.'); })
       .catch(function () { $m.text('지금 비밀번호가 맞지 않아요.'); });
+  });
+  // 복구 코드 새로 만들기 (예전 코드는 더 이상 쓸 수 없음)
+  $('#rcNewBtn').on('click', function () {
+    var cur = window.prompt('복구 코드를 새로 만들려면 지금 관리자 비밀번호를 입력하세요.\n새 코드를 만들면 예전 복구 코드는 쓸 수 없어요.');
+    if (!cur) return;
+    var code = makeCode();
+    unwrap(box.kpw, cur).then(function () { return wrap(dekRaw, code); })
+      .then(function (w) { box.krc = w; writeBox(); showCode(code); })
+      .catch(function () { toast('비밀번호가 맞지 않아요.'); });
   });
 
   setupGate();

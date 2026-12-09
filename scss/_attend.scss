@@ -98,3 +98,15 @@
 .att__muted { font-size: 13px; }
 .att .form__btns { flex-wrap: wrap; .btn { flex: 0 0 auto; } }
 .gate[hidden], .att[hidden], .att__panel[hidden] { display: none !important; }
+
+// 비밀번호 찾기 · 복구 코드
+.gate__links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 20px; }
+.gate__link { font-size: 14px; color: $c-ink-2; b { color: $c-ink; text-decoration: underline; text-underline-offset: 3px; } &:hover { color: $c-ink; } &[hidden] { display: none; } }
+.gate__code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; &[hidden] { display: none; } }
+.gate__form [hidden] { display: none; }
+.rc__code { margin-top: 24px; padding: 20px; border-radius: $radius-sm; background: $c-hero-bg; text-align: center; word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 22px; font-weight: 700; letter-spacing: .08em; user-select: all;
+}
+.rc__btns { margin-top: 12px; justify-content: center; }
+.rc__check { margin: 24px 0 16px; }
+#rcModal .btn[disabled] { opacity: .4; cursor: not-allowed; }
