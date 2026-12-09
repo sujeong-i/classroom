@@ -1,0 +1,169 @@
+// =========================================================
+// Main page — 인트로 · 히어로 · 바로가기 · 최신 자료 · 레퍼런스
+// =========================================================
+@use 'sass:map';
+@use 'tokens' as *;
+
+// ---------- INTRO (첫 접속 텍스트 모션) ----------
+html.is-intro {
+  overflow: hidden;
+  .header { transform: translateY(-100%); }
+  .hero__top, .hero__meta, .ticker, .home-rest { opacity: 0; }
+  .wordmark { visibility: hidden; }
+  .wordmark.is-staged { visibility: visible; }
+}
+.intro-skip {
+  position: fixed; right: $gutter; bottom: $gutter; z-index: 960;
+  @include label; padding: 10px 16px; border-radius: 999px; border: 1px solid $c-line; background: rgba($c-bg, .8);
+  html:not(.is-intro) & { display: none; }
+}
+.hero__top, .hero__meta, .ticker, .home-rest { transition: opacity .8s $ease; }
+
+// ---------- HERO ----------
+.hero {
+  position: relative; min-height: 100vh; min-height: 100svh; background: $c-hero-bg; isolation: isolate;
+  > * { position: relative; z-index: 1; }
+  > .container { max-width: $container-wide + $gutter * 2; }
+  display: flex; flex-direction: column; padding-top: $header-h;
+  @include bp(md) { padding-top: 68px; min-height: 0; }
+
+  &__top {
+    flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: $gutter; align-content: center;
+    padding-block: 56px;
+    @include bp(lg) { grid-template-columns: 1fr; row-gap: 40px; padding-block: 64px 48px; }
+  }
+  &__head { grid-column: 1 / span 8; min-width: 0; @include bp(lg) { grid-column: auto; } }
+  &__title {
+    margin-top: 28px;
+    font-size: clamp(46px, 6.6vw, 128px); line-height: .98; letter-spacing: -0.05em;
+    .l1 { display: block; font-weight: 900; text-transform: uppercase; }
+    .l2 { display: block; font-weight: 200; letter-spacing: -0.06em; }
+  }
+  &__aside { grid-column: 9 / span 4; align-self: end; @include bp(lg) { grid-column: auto; max-width: 560px; } }
+  &__desc { font-size: 18px; color: $c-ink-2; line-height: 1.65; }
+  &__stats {
+    display: grid; grid-template-columns: 1fr 1fr; margin-top: 28px; border-block: 1px solid $c-line;
+    div { padding: 16px 0; & + div { padding-left: 20px; border-left: 1px solid $c-line; } }
+    dt { @include label; font-size: 11px; color: $c-ink-2; }
+    dd { margin-top: 4px; font-size: 40px; font-weight: 200; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums;
+      small { margin-left: 4px; font-size: 14px; letter-spacing: 0; color: $c-ink-2; }
+    }
+  }
+  &__btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; @include bp(sm) { .btn { flex: 1; padding: 0 14px; } } }
+
+  &__mark { padding: 0 $gutter; @include bp(md) { padding: 0 $gutter-m; } }
+  &__meta {
+    display: flex; justify-content: space-between; gap: 16px; padding: 16px $gutter 20px; @include label; color: $c-ink-2;
+    @include bp(md) { padding: 14px $gutter-m 16px; font-size: 11px; .hide-m { display: none; } }
+    .scroll { display: inline-flex; align-items: center; gap: 8px; color: $c-ink; .arr { animation: nudge 1.8s $ease infinite; } }
+  }
+}
+@keyframes nudge { 50% { transform: translateY(4px); } }
+
+.wordmark {
+  display: block; text-align: center; white-space: nowrap;
+  font-size: 10.6vw; font-weight: 900; line-height: .78; letter-spacing: -0.055em; text-transform: uppercase;
+  padding-top: .06em; transform-origin: 50% 50%; will-change: transform;
+  .ch { display: inline-block; }
+  .sp { display: inline-block; width: .22em; }
+  &__cursor {
+    display: inline-block; width: .34em; height: .74em; margin-left: .05em; background: $c-tool;
+    box-shadow: inset 0 0 0 1px rgba($c-ink, .08); vertical-align: baseline;
+    &.is-blink { animation: blink 1.1s steps(1) infinite; }
+  }
+}
+
+// ---------- SHORTCUT — 자료실 · 레퍼런스 큰 타일 2개 ----------
+.bento {
+  display: grid; gap: 16px; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: 1fr 1fr; min-height: 640px;
+  > .tile--archive { grid-row: 1 / span 2; }
+  @include bp(lg) { grid-template-columns: 1fr; grid-template-rows: none; min-height: 0; > .tile--archive { grid-row: auto; } }
+}
+.tile {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; padding: 40px; border-radius: $radius-lg; background: $c-paper; min-height: 440px;
+  transition: color .5s $ease, opacity 1s $ease, transform 1s $ease;
+  @include bp(md) { padding: 28px; border-radius: $radius; min-height: 320px; }
+  &::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tile-c); transform: translateY(101%); transition: transform .6s $ease; }
+  &:hover, &:focus-visible { color: var(--tile-fg); }
+  &:hover::before, &:focus-visible::before { transform: none; }
+  @each $key, $v in $subjects { &--#{$key} { --tile-c: #{map.get($v, bg)}; --tile-fg: #{map.get($v, fg)}; } }
+
+  &__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  &__en { @include label; display: flex; align-items: center; gap: 10px;
+    &::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--tile-c); box-shadow: 0 0 0 1px rgba($c-ink, .12); }
+  }
+  &__count { text-align: right; font-size: 13px; line-height: 1.2;
+    strong { display: block; font-size: 88px; font-weight: 200; letter-spacing: -0.05em; line-height: 1; @include bp(md) { font-size: 56px; } }
+  }
+  &__title { margin-top: auto; font-size: clamp(56px, 6vw, 112px); font-weight: 800; letter-spacing: -0.055em; line-height: 1;
+    @include bp(md) { font-size: 44px; }
+  }
+  &__desc { margin-top: 14px; max-width: 460px; font-size: 17px; opacity: .8; }
+  &__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px;
+    li { padding: 5px 12px; border: 1px solid rgba($c-ink, .2); border-radius: 999px; font-size: 14px; font-weight: 500; transition: border-color .4s; }
+  }
+  &:hover &__tags li { border-color: currentColor; }
+  &--sm { min-height: 300px; }
+  &--sm &__title { font-size: clamp(44px, 4.2vw, 76px); }
+  &--sm &__count strong { font-size: 64px; }
+  &__arrow { position: absolute; right: 36px; bottom: 36px; width: 60px; height: 60px; border-radius: 50%; border: 1px solid currentColor;
+    display: flex; align-items: center; justify-content: center; font-size: 22px; transform: rotate(-45deg); transition: all .5s $ease;
+    @include bp(md) { right: 24px; bottom: 24px; width: 48px; height: 48px; }
+  }
+  &:hover &__arrow { background: $c-ink; color: $c-on-dark; border-color: $c-ink; transform: rotate(0); }
+}
+
+// ---------- 최근 수업자료 · 오픈 자료 ----------
+.sec-more { display: flex; justify-content: flex-end; margin-top: 40px; }
+.lockbox--sm { padding: 64px 20px 72px; .lockbox__title { font-size: clamp(22px, 2.2vw, 30px); } }
+
+// 공용 썸네일 (메인 카드 · 자료실 카드)
+.thumb {
+  position: relative; aspect-ratio: 4 / 3; border-radius: $radius; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; padding: 28px; background: var(--c); color: var(--fg);
+  code { font-family: inherit; font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.05em; text-align: center; transition: transform .7s $ease; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s $ease; }
+  a:hover & code, a:hover & img { transform: scale(1.06); }
+  &__file { position: absolute; right: 14px; top: 14px; z-index: 1; @include label; font-size: 10px; padding: 6px 10px; border-radius: 999px; background: $c-paper; color: $c-ink; }
+}
+
+// ---------- REFERENCE — 라인 리스트 + 손글씨 메모 ----------
+.refs__list { border-top: 1px solid $c-ink; }
+.refs__empty { padding: 40px 8px; color: $c-ink-2; border-bottom: 1px solid $c-line; }
+.rrow {
+  position: relative;
+  > a {
+    position: relative; display: grid; grid-template-columns: 64px 1.3fr 1.2fr 160px 56px; align-items: center; gap: 24px;
+    padding: 28px 8px; border-bottom: 1px solid $c-line; overflow: hidden; isolation: isolate;
+    &::before { content: ''; position: absolute; inset: 0; z-index: -1; background: $c-paper; transform: scaleY(0); transform-origin: bottom; transition: transform .5s $ease; }
+    &:hover::before { transform: none; }
+    @include bp(lg) { grid-template-columns: 48px 1fr 56px; gap: 8px 16px; }
+  }
+  &__no { font-size: 14px; color: $c-ink-2; font-variant-numeric: tabular-nums; }
+  &__name { font-size: clamp(28px, 2.6vw, 44px); font-weight: 300; letter-spacing: -0.04em; line-height: 1.1; transition: transform .5s $ease, font-weight .3s; word-break: break-all;
+    small { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: $c-ink-2; }
+  }
+  & > a:hover &__name { transform: translateX(8px); font-weight: 700; }
+  &__memo { font-family: $f-hand; font-size: 26px; line-height: 1.2; color: #3A3630;
+    span { background: linear-gradient(transparent 58%, rgba($c-ref, .28) 58%); }
+    @include bp(lg) { grid-column: 2; grid-row: 2; }
+  }
+  &__cat { @include label; font-size: 11px; color: $c-ink-2; @include bp(lg) { display: none; } }
+  &__ext { width: 52px; height: 52px; border-radius: 50%; border: 1px solid $c-line; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    transition: transform .5s $ease, background .3s, border-color .3s, color .3s;
+    @include bp(lg) { grid-column: 3; grid-row: 1 / span 2; width: 44px; height: 44px; }
+  }
+  & > a:hover &__ext { background: $c-ink; color: $c-on-dark; border-color: $c-ink; transform: rotate(45deg); }
+  // 관리자: 행 오른쪽 위 수정 · 삭제
+  .admin-actions { position: absolute; top: 50%; right: 268px; z-index: 2; transform: translateY(-50%); @include bp(lg) { top: 10px; right: 68px; transform: none; } }
+}
+
+// ---------- prefers-reduced-motion ----------
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .reveal { opacity: 1; transform: none; }
+  .w > span { transform: none; }
+  .ticker__track { animation: none; }
+}

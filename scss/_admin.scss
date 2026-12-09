@@ -1,0 +1,75 @@
+// =========================================================
+// 관리자 모드 — 로그인 시에만 글쓰기 · 수정 · 삭제 버튼 노출
+//  body.is-admin 이 붙으면 .admin-only 가 보인다 (기획서 §기능 명세)
+// =========================================================
+@use 'tokens' as *;
+
+.admin-only { display: none !important; }
+.is-admin .admin-only { display: inline-flex !important; }
+
+// 섹션 머리 · 페이지 머리의 "+ 글쓰기"
+.write-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px;
+  background: $c-tool; color: $c-ink; font-size: 14px; font-weight: 700; box-shadow: inset 0 0 0 1px rgba($c-ink, .15);
+  transition: background .25s, transform .3s $ease;
+  &:hover { background: $c-ink; color: $c-on-dark; transform: translateY(-2px); }
+}
+
+// 카드 · 행의 수정 · 삭제
+.admin-actions { display: flex; gap: 6px; }
+.abtn {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px;
+  border: 1px dashed $c-ink; background: $c-paper; font-size: 13px; font-weight: 600; transition: all .2s;
+  &:hover { border-style: solid; background: $c-ink; color: $c-on-dark; }
+  &--del { color: #B33500; border-color: #B33500; &:hover { background: #B33500; border-color: #B33500; color: #fff; } }
+}
+
+// 헤더 관리자 버튼
+.admin-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid $c-line;
+  font-size: 14px; font-weight: 600; transition: all .25s;
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  &:hover { border-color: $c-ink; }
+  .is-admin & { background: $c-ink; border-color: $c-ink; color: $c-on-dark; }
+  @include bp(md) { padding: 0 12px; .txt { display: none; } }
+}
+
+// 관리자 모드 표시 띠
+.admin-badge {
+  position: fixed; left: 50%; bottom: 20px; z-index: 940; transform: translateX(-50%);
+  align-items: center; gap: 12px; height: 44px; padding: 0 8px 0 18px; border-radius: 999px;
+  background: $c-ink; color: $c-on-dark; font-size: 14px; white-space: nowrap; box-shadow: 0 10px 30px rgba(#000, .25);
+  &::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: $c-tool; }
+  button { height: 32px; padding: 0 14px; border-radius: 999px; background: rgba($c-on-dark, .12); font-size: 13px; font-weight: 600; &:hover { background: $c-tool; color: $c-ink; } }
+}
+
+// ---------- 글쓰기 · 수정 폼 (모달 안) ----------
+.modal__box--wide { max-width: 640px; max-height: calc(100vh - 40px); overflow-y: auto; }
+.form { margin-top: 28px; display: grid; gap: 22px; }
+.field {
+  display: grid; gap: 8px;
+  > span { @include label; font-size: 11px; color: $c-ink-2; letter-spacing: .14em; }
+  input[type='text'], input[type='url'], input[type='password'], select, textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid $c-line; border-radius: $radius-sm; background: $c-paper; font: inherit; font-size: 16px; color: $c-ink;
+    &:focus { outline: none; border-color: $c-ink; box-shadow: 0 0 0 3px rgba($c-tool, .6); }
+  }
+  textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
+  input[type='file'] { font-size: 14px; }
+  &__hint { font-size: 13px; color: $c-ink-2; }
+  &__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; @include bp(md) { grid-template-columns: 1fr; } }
+}
+.seg { position: relative; display: inline-flex; gap: 6px;
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  label { height: 40px; padding: 0 18px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid $c-line; font-size: 14px; font-weight: 600; cursor: pointer; }
+  input:checked + label { background: $c-ink; border-color: $c-ink; color: $c-on-dark; }
+  input:focus-visible + label { outline: 2px solid $c-coding; outline-offset: 2px; }
+}
+.form__btns { display: flex; gap: 8px; margin-top: 4px; .btn { flex: 1; } }
+
+// ---------- Toast ----------
+.toast {
+  position: fixed; left: 50%; top: 96px; z-index: 990; transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
+  padding: 12px 20px; border-radius: 999px; background: $c-ink; color: $c-on-dark; font-size: 14px; font-weight: 600;
+  transition: opacity .3s, transform .4s $ease;
+  &.is-show { opacity: 1; transform: translate(-50%, 0); }
+}

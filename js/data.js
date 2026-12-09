@@ -1,0 +1,68 @@
+/* =========================================================
+ * 기본 데이터 — 처음 접속했을 때 보여 줄 자료 · 레퍼런스
+ * 관리자가 글을 쓰거나 고치면 브라우저(localStorage)에 저장된 값이 우선한다.
+ * posts (수업자료) : cohort = 기수 id, cats = html | css (여러 개 가능)
+ * open  (오픈 자료) : 누구나 보는 자료, cats = design | coding | trend
+ * ========================================================= */
+window.SITE_DATA = {
+  course: { name: '웹디자인 & 퍼블리싱 실무 과정' },
+
+  // 기수 목록 — 관리자 모드에서 추가 · 삭제 · 비밀번호 변경
+  // pwHash = SHA-256('ca2|기수id|비밀번호'). 비밀번호 원문은 코드에 남기지 않는다.
+  // 12기 처음 비밀번호: class12  → 관리자 모드에서 꼭 바꿔 주세요.
+  cohorts: [
+    { id: 'c12', name: '12기', pwHash: 'f3a45902de4ac0d9b0af6d19eba7595bc22eb11113d926914af31ceba6b23ed4' }
+  ],
+
+  posts: [
+    {
+      id: 'ex03', cohort: 'c12', cats: ['html', 'css'],
+      title: '이미지 + 텍스트 카드 만들기',
+      desc: 'div로 이미지 · 제목 · 설명을 한 덩어리로 묶고, 요소 선택자로 너비 · 글자 크기 · 색상을 지정하는 카드 예제입니다.',
+      thumb: 'files/thumb-card.jpg', glyph: '',
+      fileName: '03_이미지_텍스트예제.zip', fileUrl: 'files/03_이미지_텍스트예제.zip', fileSize: 411548,
+      preview: 'files/ex03/03_이미지_텍스트예제.html', date: '2026-12-09'
+    },
+    {
+      id: 'ex02', cohort: 'c12', cats: ['html', 'css'],
+      title: '인라인 태그와 <style> 선택자',
+      desc: 'strong · b · em · i · span · a · img 태그의 차이를 보고, <style> 안에서 선택자로 배경 · 글자색 · 크기를 바꿔 봅니다.',
+      thumb: 'files/thumb-mountain.jpg', glyph: '',
+      fileName: '02_인라인태그.zip', fileUrl: 'files/02_인라인태그.zip', fileSize: 1388633,
+      preview: 'files/ex02/02_인라인태그.html', date: '2026-12-09'
+    },
+    {
+      id: 'ex01', cohort: 'c12', cats: ['html'],
+      title: '블록 태그 한눈에 보기',
+      desc: 'h1~h6 제목, p 본문, div 그룹, ul · ol · li 목록 태그의 쓰임새를 화면에서 바로 비교하는 예제입니다.',
+      thumb: '', glyph: '<h1>',
+      fileName: '01_블록태그.zip', fileUrl: 'files/01_블록태그.zip', fileSize: 708,
+      preview: 'files/ex01/01_블록태그.html', date: '2026-12-09'
+    }
+  ],
+
+  // 오픈 자료 — 시작용 예시 링크. 관리자 모드에서 고치거나 지우고 새로 올리면 된다.
+  open: [
+    { id: 'o-trend-1', cats: ['trend'], title: 'Chrome 개발자 블로그', url: 'https://developer.chrome.com/blog',
+      desc: '새 브라우저 기능과 CSS 신기능 소식이 가장 빨리 올라오는 곳.', date: '2026-12-09' },
+    { id: 'o-trend-2', cats: ['trend'], title: 'Smashing Magazine', url: 'https://www.smashingmagazine.com/',
+      desc: '웹디자인 · 프론트엔드 트렌드 아티클을 꾸준히 내는 매체.', date: '2026-12-09' },
+    { id: 'o-coding-1', cats: ['coding'], title: 'web.dev — 웹 개발 학습 가이드', url: 'https://web.dev/',
+      desc: '구글 크롬 팀이 운영. 성능 · 접근성 · 최신 CSS를 단계별로 배울 수 있어요.', date: '2026-12-09' },
+    { id: 'o-coding-2', cats: ['coding'], title: 'MDN CSS 레퍼런스', url: 'https://developer.mozilla.org/ko/docs/Web/CSS',
+      desc: 'CSS 속성과 선택자를 한국어로 찾아보는 공식 문서.', date: '2026-12-09' },
+    { id: 'o-design-1', cats: ['design'], title: 'Material Design 3', url: 'https://m3.material.io/',
+      desc: '구글의 디자인 시스템. 컬러 · 타이포 · 컴포넌트 규칙을 체계적으로 볼 수 있어요.', date: '2026-12-09' },
+    { id: 'o-design-2', cats: ['design'], title: 'Figma 도움말 센터', url: 'https://help.figma.com/',
+      desc: '오토 레이아웃, 컴포넌트, 변수 등 기능별 공식 설명서.', date: '2026-12-09' }
+  ],
+
+  refs: [
+    { id: 'r1', cat: '참고 사이트', name: 'MDN Web Docs', url: 'https://developer.mozilla.org/ko/', memo: '모르는 속성은 무조건 여기부터!' },
+    { id: 'r2', cat: '참고 사이트', name: 'Can I use', url: 'https://caniuse.com/', memo: '새 CSS 쓰기 전 브라우저 지원 확인' },
+    { id: 'r3', cat: '참고 사이트', name: 'Awwwards', url: 'https://www.awwwards.com/', memo: '레이아웃 아이디어가 막힐 때 구경' },
+    { id: 'r4', cat: '폰트 · 리소스', name: '눈누', url: 'https://noonnu.cc/', memo: '무료 한글 폰트 — 라이선스 꼭 확인' },
+    { id: 'r5', cat: '폰트 · 리소스', name: 'Google Fonts', url: 'https://fonts.google.com/', memo: '영문 폰트는 웨이트 대비로 골라보기' },
+    { id: 'r6', cat: '폰트 · 리소스', name: 'Unsplash', url: 'https://unsplash.com/', memo: '과제용 무료 이미지는 여기서' }
+  ]
+};

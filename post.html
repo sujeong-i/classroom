@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오픈 자료 — CLASS ARCHIVE</title>
+  <meta name="description" content="디자인 · 코딩 · 트렌드 소식 글">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=7">
+</head>
+<body class="page-sub page-post">
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <div class="grain-layer" aria-hidden="true"></div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="header" id="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo" aria-label="CLASS ARCHIVE 홈">
+        <span class="logo__mark" aria-hidden="true"></span>
+        <span class="logo__text"><strong>CLASS<br>ARCHIVE</strong><span>학습 자료실</span></span>
+      </a>
+
+      <nav class="gnb" id="gnb" aria-label="주 메뉴">
+        <ul class="gnb__list">
+          <li class="gnb__item"><a href="archive.html" class="gnb__link">수업자료</a>
+            <ul class="gnb__sub"><li><a href="archive.html?cat=html">HTML 예제</a></li><li><a href="archive.html?cat=css">CSS 예제</a></li></ul></li>
+          <li class="gnb__item"><a href="library.html" class="gnb__link" aria-current="page">오픈 자료</a>
+            <ul class="gnb__sub"><li><a href="library.html?cat=design">디자인</a></li><li><a href="library.html?cat=coding">코딩</a></li><li><a href="library.html?cat=trend">트렌드 소식</a></li></ul></li>
+          <li class="gnb__item"><a href="index.html#reference" class="gnb__link">레퍼런스</a>
+            <ul class="gnb__sub"><li><a href="index.html#reference">참고 사이트</a></li><li><a href="index.html#reference">폰트 · 리소스</a></li></ul></li>
+        </ul>
+      </nav>
+
+      <div class="header__util">
+        <button type="button" class="admin-btn js-admin" aria-label="관리자 로그인">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="txt">관리자</span>
+        </button>
+        <a href="archive.html" class="btn btn--ink btn--sm header__cta">수업자료</a>
+        <button type="button" class="icon-btn menu-btn js-menu-toggle" aria-label="전체 메뉴 열기" aria-controls="gnb" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 글 보기 -->
+    <article class="post" id="postView" aria-live="polite"></article>
+
+    <!-- 글쓰기 · 수정 (관리자) -->
+    <section class="editor" id="editor" aria-labelledby="editorLabel" hidden>
+      <div class="container editor__wrap">
+        <div class="editor__top">
+          <p class="label" id="editorLabel">New Post</p>
+          <div class="editor__actions">
+            <button type="button" class="btn btn--line btn--sm js-editor-cancel">취소</button>
+            <button type="button" class="btn btn--ink btn--sm js-editor-save">발행</button>
+          </div>
+        </div>
+        <div class="seg editor__cats" role="radiogroup" aria-label="분류">
+          <input type="radio" name="ecat" id="ec1" value="design" checked><label for="ec1">디자인</label>
+          <input type="radio" name="ecat" id="ec2" value="coding"><label for="ec2">코딩</label>
+          <input type="radio" name="ecat" id="ec3" value="trend"><label for="ec3">트렌드</label>
+        </div>
+        <label for="editorTitle" class="sr-only">제목</label>
+        <input type="text" id="editorTitle" class="editor__title" maxlength="80" placeholder="제목을 입력하세요">
+
+        <div class="ebar" role="toolbar" aria-label="본문 서식">
+            <button type="button" class="ebar__btn" data-cmd="formatBlock" data-val="h2" title="제목" aria-label="제목">제목</button>
+            <button type="button" class="ebar__btn" data-cmd="formatBlock" data-val="h3" title="소제목" aria-label="소제목">소제목</button>
+            <button type="button" class="ebar__btn" data-cmd="formatBlock" data-val="p" title="본문" aria-label="본문">본문</button>
+            <span class="ebar__sep" aria-hidden="true"></span>
+            <button type="button" class="ebar__btn" data-cmd="bold" data-val="" title="굵게" aria-label="굵게"><b>B</b></button>
+            <button type="button" class="ebar__btn" data-cmd="italic" data-val="" title="기울임" aria-label="기울임"><i>I</i></button>
+            <button type="button" class="ebar__btn" data-cmd="underline" data-val="" title="밑줄" aria-label="밑줄"><u>U</u></button>
+            <button type="button" class="ebar__btn" data-cmd="strikeThrough" data-val="" title="취소선" aria-label="취소선"><s>S</s></button>
+            <span class="ebar__sep" aria-hidden="true"></span>
+            <div class="ebar__colors" role="group" aria-label="글자색">
+              <button type="button" class="ebar__color" data-cmd="foreColor" data-val="#1C1C1C" style="--c:#1C1C1C" title="검정" aria-label="글자색 검정"></button>
+              <button type="button" class="ebar__color" data-cmd="foreColor" data-val="#3B5BFF" style="--c:#3B5BFF" title="파랑" aria-label="글자색 파랑"></button>
+              <button type="button" class="ebar__color" data-cmd="foreColor" data-val="#E0451B" style="--c:#E0451B" title="주황" aria-label="글자색 주황"></button>
+              <button type="button" class="ebar__color" data-cmd="foreColor" data-val="#D6336C" style="--c:#D6336C" title="분홍" aria-label="글자색 분홍"></button>
+            </div>
+            <span class="ebar__sep" aria-hidden="true"></span>
+            <button type="button" class="ebar__btn" data-cmd="justifyLeft" data-val="" title="왼쪽 정렬" aria-label="왼쪽 정렬">⟸</button>
+            <button type="button" class="ebar__btn" data-cmd="justifyCenter" data-val="" title="가운데 정렬" aria-label="가운데 정렬">≡</button>
+            <span class="ebar__sep" aria-hidden="true"></span>
+            <button type="button" class="ebar__btn" data-cmd="insertUnorderedList" data-val="" title="글머리 목록" aria-label="글머리 목록">•</button>
+            <button type="button" class="ebar__btn" data-cmd="insertOrderedList" data-val="" title="번호 목록" aria-label="번호 목록">1.</button>
+            <button type="button" class="ebar__btn" data-cmd="formatBlock" data-val="blockquote" title="인용" aria-label="인용">“</button>
+            <button type="button" class="ebar__btn" data-cmd="insertHorizontalRule" data-val="" title="구분선" aria-label="구분선">—</button>
+            <span class="ebar__sep" aria-hidden="true"></span>
+            <button type="button" class="ebar__btn" data-cmd="createLink" title="링크" aria-label="링크">↗ 링크</button>
+            <label class="ebar__btn ebar__btn--photo" title="사진 넣기"><input type="file" id="editorImg" accept="image/*" multiple hidden><span aria-hidden="true">▣</span> 사진</label>
+            <span class="ebar__sep" aria-hidden="true"></span>
+            <button type="button" class="ebar__btn" data-cmd="undo" data-val="" title="되돌리기" aria-label="되돌리기">↶</button>
+            <button type="button" class="ebar__btn" data-cmd="redo" data-val="" title="다시 실행" aria-label="다시 실행">↷</button>
+        </div>
+        <div class="editor__body post__body" id="editorBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"
+             data-placeholder="본문을 입력하세요. 사진은 툴바의 [사진] 버튼, 복사 · 붙여넣기, 끌어다 놓기로 넣을 수 있어요."></div>
+
+        <div class="editor__meta">
+          <label class="field"><span>목록에 보일 요약 (비우면 본문 앞부분)</span><textarea id="editorDesc" maxlength="160"></textarea></label>
+          <div class="field__row">
+            <label class="field"><span>원문 · 참고 링크 (선택)</span><input type="url" id="editorUrl" placeholder="https://"></label>
+            <label class="field"><span>첨부파일 (선택, 3MB까지)</span><input type="file" id="editorFile"><small class="field__hint" id="editorFileHint"></small></label>
+          </div>
+        </div>
+        <p class="modal__msg" id="editorMsg" role="alert"></p>
+        <p class="editor__usage" id="editorUsage"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer is-dark">
+    <div class="container">
+      <p class="footer__cta">See you<br><strong>in class.</strong><span class="cur" aria-hidden="true"></span></p>
+      <dl class="footer__grid">
+        <div><dt>Course</dt><dd>웹디자인 &amp; 퍼블리싱 실무 과정</dd></div>
+        <div><dt>Class Files</dt><dd><a href="archive.html">수업자료 (기수별)</a></dd></div>
+        <div><dt>Open</dt><dd><a href="library.html">오픈 자료</a> · <a href="index.html#reference">레퍼런스</a></dd></div>
+        <div><dt>Contact</dt><dd><a href="#">강사에게 메일 보내기</a></dd></div>
+      </dl>
+      <div class="footer__bottom">
+        <p>© 2026 CLASS ARCHIVE. 수업 자료의 외부 공유를 금지합니다. 이미지 출처: Unsplash</p>
+        <div class="footer__links"><a href="#header">맨 위로 ↑</a><a href="#" class="js-admin">관리자</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ 관리자 로그인 ============ -->
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+    <div class="modal__dim js-modal-close"></div>
+    <div class="modal__box">
+      <button type="button" class="modal__close js-modal-close" aria-label="닫기">×</button>
+      <p class="modal__file">Admin</p>
+      <h2 class="modal__title" id="loginTitle">관리자 <strong>로그인</strong></h2>
+      <p class="modal__desc">로그인하면 글쓰기 · 수정 · 삭제 버튼이 나타납니다.</p>
+      <form class="modal__form" id="loginForm" novalidate>
+        <label for="loginPw" class="sr-only">관리자 비밀번호</label>
+        <input type="password" id="loginPw" class="modal__input" placeholder="Password" autocomplete="current-password" required>
+        <p class="modal__msg" id="loginMsg" role="alert"></p>
+        <button type="submit" class="btn btn--ink btn--block">로그인</button>
+      </form>
+    </div>
+  </div>
+
+  <p class="admin-badge admin-only">관리자 모드 <button type="button" class="js-admin">로그아웃</button></p>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/common.js?v=7"></script>
+  <script src="js/post.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+/* =========================================================
+ * CLASS ARCHIVE v2 — post.js (오픈 자료 블로그 글)
+ *   post.html?id=…        글 보기 (이전 · 다음 글)
+ *   post.html?id=…&edit=1 관리자: 수정
+ *   post.html?write=1     관리자: 새 글 (&cat=design|coding|trend)
+ * 글쓰기는 이미지 + 텍스트 에디터 (사진 버튼 · 붙여넣기 · 끌어다 놓기)
+ * ========================================================= */
+$(function () {
+  'use strict';
+
+  var CA = window.CA, KEY = 'ca2_open';
+  var params = new URLSearchParams(location.search);
+  var $view = $('#postView'), $editor = $('#editor'), $body = $('#editorBody'), body = $body[0];
+  var currentId = params.get('id'), editing = null, dirty = false, wantEditor = null;
+
+  function all() { return CA.openPosts(); }
+  function find(id) { return $.grep(all(), function (p) { return p.id === id; })[0]; }
+  function catOf(p) { return (p.cats || [])[0]; }
+
+  /* =========================================================
+   * 글 보기
+   * ========================================================= */
+  function renderView() {
+    var list = all(), i = -1;
+    $.each(list, function (k, p) { if (p.id === currentId) i = k; });
+    var p = list[i];
+    $editor.prop('hidden', true); $view.prop('hidden', false);
+    if (!p) {
+      document.title = '글을 찾을 수 없어요 — CLASS ARCHIVE';
+      $view.html('<div class="container post__wrap post__empty"><h1 class="post__title">글을 찾을 수 없어요</h1>' +
+        '<p class="post__lead">삭제되었거나 주소가 바뀐 글이에요.</p><a href="library.html" class="btn btn--ink">오픈 자료 목록</a></div>');
+      return;
+    }
+    document.title = p.title + ' — CLASS ARCHIVE';
+    var c = CA.CAT[catOf(p)], link = CA.safeUrl(p.url);
+    var bodyHtml = p.body ? CA.sanitize(p.body) : (p.desc ? '<p>' + CA.esc(p.desc) + '</p>' : '');
+    var older = list[i + 1], newer = list[i - 1];
+    function navItem(q, label, cls) {
+      return q ? '<a class="post__navitem ' + cls + '" href="' + CA.postUrl(q.id) + '"><span>' + label + '</span><b>' + CA.esc(q.title) + '</b></a>'
+               : '<span class="post__navitem ' + cls + ' is-none"><span>' + label + '</span><b>없음</b></span>';
+    }
+    $view.html('<div class="container post__wrap">' +
+      '<ol class="page-hero__crumb" aria-label="현재 위치"><li><a href="index.html">Home</a></li><li><a href="library.html">오픈 자료</a></li>' +
+        (c ? '<li><a href="library.html?cat=' + catOf(p) + '">' + c.name + '</a></li>' : '') + '</ol>' +
+      '<header class="post__head">' +
+        '<div class="post__tags">' + CA.tagsHtml(p) + '</div>' +
+        '<h1 class="post__title">' + CA.esc(p.title) + '</h1>' +
+        '<div class="post__meta"><span class="post__author">CLASS ARCHIVE</span><time datetime="' + CA.esc(p.date) + '">' + CA.fmtDate(p.date) + '</time>' +
+          '<div class="admin-actions admin-only"><button type="button" class="abtn js-edit">수정</button><button type="button" class="abtn abtn--del js-del">삭제</button></div>' +
+        '</div>' +
+      '</header>' +
+      '<div class="post__body">' + bodyHtml + '</div>' +
+      (link ? '<a class="post__ext" href="' + CA.esc(link) + '" target="_blank" rel="noopener noreferrer"><span>원문 · 참고 링크</span><b>' + CA.esc(CA.host(link)) + '</b><i aria-hidden="true">↗</i><span class="sr-only">(새 창)</span></a>' : '') +
+      (p.fileUrl ? '<a class="post__ext post__ext--file" href="' + CA.esc(p.fileUrl) + '" download="' + CA.esc(p.fileName) + '"><span>첨부파일</span><b>' + CA.esc(p.fileName) + ' · ' + CA.fmtSize(p.fileSize) + '</b><i aria-hidden="true">↓</i></a>' : '') +
+      '<nav class="post__nav" aria-label="다른 글">' + navItem(older, '이전 글', 'is-prev') +
+        '<a class="btn btn--line post__list" href="library.html' + (c ? '?cat=' + catOf(p) : '') + '">목록</a>' + navItem(newer, '다음 글', 'is-next') + '</nav>' +
+    '</div>');
+  }
+
+  $view.on('click', '.js-edit', function () { if (CA.requireAdmin()) openEditor(find(currentId)); });
+  $view.on('click', '.js-del', function () {
+    if (!CA.requireAdmin()) return;
+    var p = find(currentId);
+    if (!p || !window.confirm('"' + p.title + '" 글을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
+    if (CA.save(KEY, $.grep(all(), function (x) { return x.id !== p.id; }))) location.href = 'library.html';
+  });
+
+  /* =========================================================
+   * 에디터
+   * ========================================================= */
+  function usage() {
+    var n = 0;
+    try { for (var k in localStorage) if (Object.prototype.hasOwnProperty.call(localStorage, k)) n += (localStorage.getItem(k) || '').length; } catch (e) {}
+    var pct = Math.min(100, Math.round(n * 2 / (5 * 1024 * 1024) * 100));
+    $('#editorUsage').text('브라우저 저장 공간 약 ' + pct + '% 사용 중 · 사진은 자동으로 줄여서 저장돼요.').toggleClass('is-warn', pct > 80);
+  }
+
+  function openEditor(p, cat) {
+    editing = p || null;
+    $view.prop('hidden', true); $editor.prop('hidden', false);
+    $('#editorLabel').text(p ? 'Edit Post' : 'New Post');
+    $('.js-editor-save').text(p ? '수정 완료' : '발행');
+    var c = p ? catOf(p) : (CA.CAT[cat] && /design|coding|trend/.test(cat) ? cat : 'design');
+    $('input[name=ecat][value=' + c + ']').prop('checked', true);
+    $('#editorTitle').val(p ? p.title : '');
+    $body.html(p ? (p.body ? CA.sanitize(p.body) : (p.desc ? '<p>' + CA.esc(p.desc) + '</p>' : '')) : '');
+    $('#editorDesc').val(p && p.descManual ? p.desc : '');
+    $('#editorUrl').val(p ? p.url || '' : '');
+    $('#editorFile').val('');
+    $('#editorFileHint').text(p && p.fileName ? '지금 파일: ' + p.fileName + ' — 새 파일을 고르면 바뀌어요.' : '');
+    $('#editorMsg').text('');
+    document.title = (p ? '글 수정' : '새 글') + ' — CLASS ARCHIVE';
+    dirty = false; usage();
+    try { document.execCommand('styleWithCSS', false, false); document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+    window.scrollTo(0, 0);
+    setTimeout(function () { (p ? body : $('#editorTitle')[0]).focus({ preventScroll: true }); }, 30);
+  }
+  function closeEditor() {
+    dirty = false;
+    if (editing) { renderView(); return; }
+    location.href = 'library.html';
+  }
+
+  $editor.on('input change', 'input, textarea, [contenteditable]', function () { dirty = true; });
+  $(window).on('beforeunload', function () { if (dirty && !$editor.prop('hidden')) return '작성 중인 글이 있어요.'; });
+
+  // 커서 위치 기억 (툴바 · 사진 버튼을 눌러도 본문 위치 유지)
+  var savedRange = null;
+  function saveRange() {
+    var s = window.getSelection();
+    if (s.rangeCount && body.contains(s.getRangeAt(0).commonAncestorContainer)) savedRange = s.getRangeAt(0).cloneRange();
+  }
+  function restoreRange() {
+    body.focus({ preventScroll: true });
+    if (!savedRange) { var r = document.createRange(); r.selectNodeContents(body); r.collapse(false); savedRange = r; }
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(savedRange);
+  }
+  $(document).on('selectionchange', saveRange);
+
+  // 툴바
+  $('.ebar').on('mousedown', 'button', function (e) { e.preventDefault(); });
+  $('.ebar').on('click', 'button[data-cmd]', function () {
+    var cmd = $(this).data('cmd'), val = $(this).data('val') || null;
+    restoreRange();
+    if (cmd === 'createLink') {
+      var u = CA.safeUrl(window.prompt('연결할 주소 (https://…)', 'https://'));
+      if (!u) return;
+      if (window.getSelection().isCollapsed) document.execCommand('insertHTML', false, '<a href="' + CA.esc(u) + '">' + CA.esc(u) + '</a>');
+      else document.execCommand('createLink', false, u);
+    } else if (cmd === 'formatBlock') {
+      document.execCommand('formatBlock', false, '<' + val + '>');
+    } else {
+      document.execCommand(cmd, false, val);
+    }
+    dirty = true; saveRange();
+  });
+
+  // 사진 넣기
+  function insertImages(files) {
+    var imgs = $.grep($.makeArray(files), function (f) { return /^image\//.test(f.type); });
+    if (!imgs.length) return;
+    var seq = $.Deferred().resolve().promise();
+    $.each(imgs, function (_, f) {
+      seq = seq.then(function () {
+        return CA.resizeImage(f, 1400).then(function (url) {
+          restoreRange();
+          document.execCommand('insertHTML', false, '<p><img src="' + url + '" alt=""></p><p><br></p>');
+          dirty = true; saveRange();
+        });
+      });
+    });
+    seq.done(usage).fail(function () { CA.toast('사진을 읽지 못했어요.'); });
+  }
+  $('#editorImg').on('change', function () { insertImages(this.files); this.value = ''; });
+
+  // 붙여넣기: 사진은 사진으로, 글은 서식을 정리해서
+  $body.on('paste', function (e) {
+    var cd = e.originalEvent.clipboardData; if (!cd) return;
+    var files = $.grep($.makeArray(cd.files || []), function (f) { return /^image\//.test(f.type); });
+    e.preventDefault(); saveRange();
+    if (files.length) { insertImages(files); return; }
+    var html = cd.getData('text/html');
+    if (html) document.execCommand('insertHTML', false, CA.sanitize(html));
+    else document.execCommand('insertText', false, cd.getData('text/plain'));
+    dirty = true;
+  });
+  // 끌어다 놓기
+  $body.on('dragover', function (e) { e.preventDefault(); $body.addClass('is-drop'); })
+       .on('dragleave drop', function () { $body.removeClass('is-drop'); })
+       .on('drop', function (e) {
+         var dt = e.originalEvent.dataTransfer; if (!dt || !dt.files.length) return;
+         e.preventDefault();
+         var x = e.originalEvent.clientX, y = e.originalEvent.clientY, r = null;
+         if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
+         else if (document.caretPositionFromPoint) { var cp = document.caretPositionFromPoint(x, y); if (cp) { r = document.createRange(); r.setStart(cp.offsetNode, cp.offset); } }
+         if (r) savedRange = r;
+         insertImages(dt.files);
+       });
+
+  // 취소 · 발행
+  $('.js-editor-cancel').on('click', function () {
+    if (dirty && !window.confirm('작성 중인 내용이 사라져요. 그만 쓸까요?')) return;
+    closeEditor();
+  });
+  $('.js-editor-save').on('click', function () {
+    if (!CA.requireAdmin()) return;
+    var $msg = $('#editorMsg'), title = $.trim($('#editorTitle').val());
+    var html = CA.sanitize(body.innerHTML).replace(/(<p><br><\/p>\s*)+$/i, '');
+    var text = CA.textOf(html), hasImg = /<img/i.test(html);
+    var urlRaw = $.trim($('#editorUrl').val()), url = CA.safeUrl(urlRaw);
+    var file = $('#editorFile')[0].files[0], descIn = $.trim($('#editorDesc').val());
+    if (!title) { $msg.text('제목을 입력하세요.'); $('#editorTitle').trigger('focus'); return; }
+    if (!text && !hasImg) { $msg.text('본문을 입력하세요.'); body.focus(); return; }
+    if (urlRaw && !url) { $msg.text('링크는 http:// 또는 https:// 로 시작해야 해요.'); $('#editorUrl').trigger('focus'); return; }
+    if (file && file.size > CA.MAX_FILE) { $msg.text('첨부파일이 3MB를 넘어요. (' + CA.fmtSize(file.size) + ')'); return; }
+
+    var old = editing;
+    var data = $.extend({}, old || {}, {
+      id: old ? old.id : CA.uid(), cats: [$('input[name=ecat]:checked').val()], title: title, body: html, url: url,
+      desc: descIn || (text.length > 110 ? text.slice(0, 110) + '…' : text), descManual: !!descIn,
+      date: old ? old.date : CA.today()
+    });
+    delete data.thumb; // 대표 이미지는 본문 첫 사진
+    var $btn = $(this).prop('disabled', true);
+    (file ? CA.readFile(file) : $.Deferred().resolve(null).promise()).done(function (fileUrl) {
+      if (fileUrl) { data.fileUrl = fileUrl; data.fileName = file.name; data.fileSize = file.size; }
+      var list = all();
+      if (old) list = $.map(list, function (x) { return x.id === old.id ? data : x; });
+      else list.unshift(data);
+      if (CA.save(KEY, list)) {
+        dirty = false; editing = null; currentId = data.id;
+        history.replaceState(null, '', CA.postUrl(data.id));
+        renderView(); window.scrollTo(0, 0);
+        CA.toast(old ? '수정했어요.' : '발행했어요.');
+      } else {
+        $msg.text('저장하지 못했어요. 사진 수를 줄이거나 다른 글의 사진을 정리해 주세요.');
+      }
+    }).fail(function () { $msg.text('첨부파일을 읽지 못했어요.'); })
+      .always(function () { $btn.prop('disabled', false); });
+  });
+
+  /* =========================================================
+   * 시작
+   * ========================================================= */
+  function needAdmin(fn) {
+    if (CA.isAdmin()) { fn(); return; }
+    wantEditor = fn;
+    $view.html('<div class="container post__wrap post__empty"><h1 class="post__title">관리자만 글을 쓸 수 있어요</h1>' +
+      '<p class="post__lead">관리자로 로그인하면 바로 글쓰기 화면이 열려요.</p><button type="button" class="btn btn--ink js-admin">관리자 로그인</button></div>');
+    CA.openModal('loginModal');
+  }
+  $(document).on('ca:admin', function (e, on) {
+    if (on && wantEditor) { var fn = wantEditor; wantEditor = null; fn(); return; }
+    if (!on && !$editor.prop('hidden')) { dirty = false; editing = null; if (currentId) renderView(); else location.href = 'library.html'; }
+  });
+
+  if (params.get('write')) {
+    history.replaceState(null, '', 'post.html?write=1');
+    needAdmin(function () { openEditor(null, params.get('cat')); });
+  } else {
+    renderView();
+    if (params.get('edit') && find(currentId)) {
+      history.replaceState(null, '', CA.postUrl(currentId));
+      needAdmin(function () { openEditor(find(currentId)); });
+    }
+  }
+});

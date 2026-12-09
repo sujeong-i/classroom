@@ -1,0 +1,77 @@
+// =========================================================
+// Design Tokens
+// 컨셉: "Paper & Ink Classroom"
+//  - jeppesen.dev   : 따뜻한 종이 바탕, 그레인, 초대형 워드마크, 인트로 시퀀스
+//  - weisslameraner : 굵은 대문자 ↔ 가는 웨이트 대비, 자간 넓은 라벨, 흑백 패널, 라인 리스트
+//  - site-plan.md   : 과목별 포인트 컬러는 작은 면적(점 · 칩 · 호버)에만
+// =========================================================
+@use 'sass:map';
+
+// Color — Paper & Ink
+$c-bg:      #FFFFFF;   // 바탕 (흰색)
+$c-hero-bg: #F2EDE4;   // 메인 비주얼 영역만 종이색 유지
+$c-paper:   #FAF7F1;   // 카드
+$c-ink:     #1C1C1C;
+$c-ink-2:   #5E5A54;   // 보조 텍스트 (종이 위 대비 6:1)
+$c-line:    #D7D0C4;
+$c-dark:    #151515;
+$c-on-dark: #F2EDE4;
+$c-on-dark-2: rgba(242, 237, 228, .68);
+
+// 분류 포인트 — 작은 면적(점 · 칩 · 호버 · 썸네일)에만
+$c-html:    #3B5BFF;
+$c-css:     #FF6B2C;
+$c-tool:    #C6F432;   // 커서 · 강조 포인트 (라임)
+$c-ref:     #8B5CF6;
+$c-coding:  $c-html;   // 포커스 링 등 공통 강조
+
+$subjects: (
+  html:    (bg: $c-html, fg: #FFFFFF),
+  css:     (bg: $c-css,  fg: $c-ink),
+  design:  (bg: #F25C9C,  fg: $c-ink),
+  coding:  (bg: #12B886,  fg: $c-ink),
+  trend:   (bg: #FFC53D,  fg: $c-ink),
+  ref:     (bg: $c-ref,  fg: $c-ink),
+  archive: (bg: $c-tool, fg: $c-ink),
+  open:    (bg: #12B886,  fg: $c-ink),
+);
+
+// Typography — 영문 Figtree(웨이트 대비) + 국문 Pretendard
+$f-base: 'Figtree', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+$f-hand: 'Nanum Pen Script', cursive;
+
+// Layout
+$container: 1280px;        // 메인 · 서브 콘텐츠 폭
+$container-wide: 1600px;   // 메인 비주얼(히어로) 폭
+$gutter: 32px;
+$gutter-m: 20px;
+$header-h: 80px;
+$section-y: 160px;
+$section-y-m: 80px;
+
+// Component
+$radius-lg: 28px;
+$radius: 20px;
+$radius-sm: 12px;
+$btn-h: 52px;
+
+// Motion
+$ease: cubic-bezier(.2, .7, .1, 1);
+$ease-io: cubic-bezier(.7, 0, .2, 1);
+
+// Breakpoints (max-width)
+$bp: (
+  xl: 1440px,
+  lg: 1024px,
+  md: 768px,
+  sm: 390px,
+);
+
+@mixin bp($key) {
+  @media (max-width: map.get($bp, $key)) { @content; }
+}
+
+// 자간 넓은 대문자 라벨 (weisslameraner)
+@mixin label {
+  font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; line-height: 1.4;
+}

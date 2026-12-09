@@ -1,0 +1,130 @@
+// =========================================================
+// Sub page — 자료실 (archive.html)
+// =========================================================
+@use 'tokens' as *;
+
+.page-hero {
+  padding: calc(#{$header-h} + 96px) 0 64px;
+  @include bp(md) { padding: calc(68px + 48px) 0 40px; }
+  &__crumb { display: flex; gap: 10px; @include label; font-size: 11px; color: $c-ink-2;
+    a:hover { color: $c-ink; }
+    li + li::before { content: '/'; margin-right: 10px; opacity: .5; }
+  }
+  &__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+  &__title { margin-top: 28px; font-size: clamp(52px, 8vw, 148px); line-height: .92; letter-spacing: -0.055em;
+    .l1 { display: block; font-weight: 900; text-transform: uppercase; }
+    .l2 { display: block; font-weight: 200; }
+  }
+  &__desc { margin-top: 32px; max-width: 560px; color: $c-ink-2; font-size: 18px; }
+}
+
+.filter-bar {
+  position: sticky; top: $header-h; z-index: 50; background: rgba($c-bg, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-block: 1px solid $c-line;
+  @include bp(md) { top: 68px; }
+  &__inner { display: flex; align-items: center; gap: 16px 32px; flex-wrap: wrap; padding-block: 14px; }
+  &__group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  &__label { @include label; font-size: 11px; color: $c-ink-2; }
+  &__search { position: relative; flex: 1; min-width: 200px; max-width: 360px;
+    input { width: 100%; height: 44px; padding: 0 4px; border: 0; border-bottom: 1px solid $c-line; background: transparent; font-size: 16px;
+      &:focus { outline: none; border-color: $c-ink; }
+    }
+  }
+  &__count { margin-left: auto; font-size: 14px; color: $c-ink-2; strong { color: $c-ink; font-size: 18px; } @include bp(md) { margin-left: 0; } }
+}
+
+// ---------- 자료 리스트 (라인 리스트) ----------
+.archive { padding: 48px 0 160px; @include bp(md) { padding: 32px 0 80px; } }
+.flist {
+  border-top: 1px solid $c-ink;
+  &__head {
+    display: grid; grid-template-columns: 56px minmax(0, 1fr) 280px 110px 260px; gap: 24px; align-items: center;
+    padding: 14px 8px; border-top: 1px solid $c-line; @include label; font-size: 11px; color: $c-ink-2;
+    @include bp(lg) { display: none; }
+  }
+  &__empty { padding: 100px 20px; text-align: center; color: $c-ink-2; border-bottom: 1px solid $c-line; }
+}
+.frow {
+  position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) 280px 110px 260px; gap: 24px; align-items: center;
+  padding: 32px 8px; border-bottom: 1px solid $c-line; isolation: isolate; animation: gIn .6s $ease both;
+  &::before { content: ''; position: absolute; inset: 0; z-index: -1; background: $c-paper; transform: scaleY(0); transform-origin: bottom; transition: transform .5s $ease; }
+  &:hover::before, &:target::before { transform: none; }
+  &:target { box-shadow: inset 4px 0 0 $c-tool; }
+  @include bp(lg) {
+    grid-template-columns: 40px minmax(0, 1fr); gap: 14px 16px; padding: 28px 4px;
+    > :nth-child(n+3) { grid-column: 2; }
+  }
+
+  &__no { font-size: 14px; color: $c-ink-2; font-variant-numeric: tabular-nums; align-self: start; padding-top: 4px; }
+  &__tags { display: flex; gap: 6px; }
+  &__title { margin-top: 12px; font-size: clamp(24px, 2.2vw, 34px); font-weight: 600; line-height: 1.25; letter-spacing: -0.035em; }
+  &__desc { margin-top: 8px; max-width: 720px; color: $c-ink-2; font-size: 16px; line-height: 1.6; }
+  &__file {
+    display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px;
+    b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    span { flex-shrink: 0; color: $c-ink-2; font-variant-numeric: tabular-nums; }
+    &::before { content: '↓'; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: $c-tool; font-weight: 800; }
+    &.is-none { color: $c-ink-2; &::before { content: '–'; background: rgba($c-ink, .07); } }
+  }
+  &__date { font-size: 14px; color: $c-ink-2; font-variant-numeric: tabular-nums; }
+  &__btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+    @include bp(lg) { justify-content: flex-start; }
+    .admin-actions { flex-basis: 100%; justify-content: flex-end; @include bp(lg) { justify-content: flex-start; } }
+  }
+}
+@keyframes gIn { from { opacity: 0; transform: translateY(28px); } }
+
+// 헤더가 스크롤로 숨으면 필터 바를 맨 위로
+.header.is-hidden ~ main .filter-bar { top: 0; }
+.filter-bar { transition: top .5s $ease; }
+
+// ---------- 기수 선택 (수업자료실) ----------
+.cohort {
+  margin-top: 40px; display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap;
+  &__label { @include label; font-size: 11px; color: $c-ink-2; }
+  &__list { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; }
+}
+.cchip {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+  &__btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 24px; border-radius: 999px; border: 1px solid $c-line;
+    font-size: 20px; font-weight: 700; letter-spacing: -0.03em; transition: all .25s;
+    small { font-size: 13px; font-weight: 500; color: $c-ink-2; letter-spacing: 0; }
+    &:hover { border-color: $c-ink; }
+  }
+  &.is-active &__btn { background: $c-ink; border-color: $c-ink; color: $c-on-dark; small { color: rgba($c-on-dark, .65); } }
+  &__del, &__edit {
+    width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center;
+    border: 1px dashed $c-ink; background: $c-paper; font-size: 13px; line-height: 1; transition: all .2s;
+    &:hover { border-style: solid; background: $c-ink; color: $c-on-dark; }
+  }
+  &__del { border-color: #B33500; color: #B33500; font-size: 16px; &:hover { background: #B33500; border-color: #B33500; color: #fff; } }
+}
+.frow__file.is-link::before { content: '↗'; background: rgba($c-ink, .08); }
+
+// ---------- 기수 잠금 ----------
+.cchip {
+  &__lock { display: inline-flex; margin-right: -2px;
+    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  }
+}
+.cohort__relock { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid $c-line; font-size: 13px; font-weight: 600; color: $c-ink-2;
+  &:hover { border-color: $c-ink; color: $c-ink; }
+  &[hidden] { display: none; }
+}
+.filter-bar.is-locked .tabs, .filter-bar.is-locked .filter-bar__search { opacity: .35; pointer-events: none; }
+.flist__head.is-locked { visibility: hidden; }
+.lockbox {
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 96px 20px 112px; border-bottom: 1px solid $c-line;
+  @include bp(md) { padding: 64px 4px 72px; }
+  &__icon { width: 72px; height: 72px; border-radius: 50%; background: $c-tool; display: flex; align-items: center; justify-content: center;
+    svg { width: 30px; height: 30px; fill: none; stroke: $c-ink; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  }
+  &__title { margin-top: 28px; font-size: clamp(28px, 3vw, 44px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
+  &__desc { margin-top: 12px; max-width: 480px; color: $c-ink-2; font-size: 17px; }
+  &__form { display: flex; gap: 8px; width: 100%; max-width: 420px; margin-top: 32px;
+    .modal__input { flex: 1; margin: 0; }
+    .btn { flex-shrink: 0; }
+  }
+  .modal__msg { min-height: 20px; margin-top: 10px; }
+}

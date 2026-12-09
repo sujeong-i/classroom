@@ -1,0 +1,364 @@
+/* =========================================================
+ * CLASS ARCHIVE v2 — common.js (모든 페이지 공통, jQuery 3.7)
+ * 헤더 · 제목 모션 · 저장소 · 관리자 로그인 · 모달 · 토스트
+ * ========================================================= */
+(function ($) {
+  'use strict';
+
+  var CA = window.CA = {};
+  CA.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  CA.CAT = {
+    html: { name: 'HTML', bg: '#3B5BFF', fg: '#FFFFFF', glyph: '<html>' },
+    css:  { name: 'CSS',  bg: '#FF6B2C', fg: '#1C1C1C', glyph: '{ css }' },
+    design: { name: '디자인', bg: '#F25C9C', fg: '#1C1C1C', glyph: 'Aa' },
+    coding: { name: '코딩',   bg: '#12B886', fg: '#1C1C1C', glyph: '</>' },
+    trend:  { name: '트렌드', bg: '#FFC53D', fg: '#1C1C1C', glyph: 'NEW' }
+  };
+  CA.esc = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
+  CA.pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  CA.today = function () { var d = new Date(); return d.getFullYear() + '-' + CA.pad(d.getMonth() + 1) + '-' + CA.pad(d.getDate()); };
+  CA.fmtDate = function (s) { return String(s || '').replace(/-/g, '.'); };
+  CA.fmtSize = function (b) {
+    if (!b) return '';
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return Math.round(b / 1024) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
+  };
+  CA.uid = function () { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+  // 외부 링크는 http(s) 만 허용
+  CA.safeUrl = function (u) { u = $.trim(u || ''); return /^https?:\/\//i.test(u) ? u : ''; };
+
+  /* ---------- 저장소 (1차: localStorage — 운영 시 Firebase 로 교체) ---------- */
+  CA.load = function (key, fallback) {
+    try { var v = localStorage.getItem(key); if (v) return JSON.parse(v); } catch (e) {}
+    return JSON.parse(JSON.stringify(fallback));
+  };
+  CA.save = function (key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) { CA.toast('브라우저 저장 공간이 부족해요. 파일 용량을 줄여 주세요.'); return false; }
+  };
+  /* 기수 */
+  CA.cohorts = function () {
+    var def = window.SITE_DATA.cohorts, c = CA.load('ca2_cohorts', def);
+    if (!c.length) c = JSON.parse(JSON.stringify(def));
+    // 예전에 저장된 기수에 비밀번호가 없으면 기본값(data.js)을 이어받는다
+    return $.map(c, function (x) {
+      if (!x.pwHash) { var d = $.grep(def, function (y) { return y.id === x.id; })[0]; if (d) x.pwHash = d.pwHash; }
+      return x;
+    });
+  };
+  CA.cohort = function (id) { return $.grep(CA.cohorts(), function (x) { return x.id === id; })[0]; };
+
+  /* ---------- 기수 비밀번호 ----------
+   * ⚠ 화면용 잠금. 비밀번호는 해시로만 저장하지만, 서버가 없어서 파일 주소를 아는 사람은 받을 수 있다.
+   *   완전히 막으려면 2차(Firebase)에서 서버 인증으로 바꾼다.
+   */
+  CA.hashPw = function (id, pw) {
+    var s = 'ca2|' + id + '|' + pw;
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    // 아주 오래된 브라우저용 예비 해시
+    var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return Promise.resolve('fnv-' + h.toString(16));
+  };
+  function unlockedMap() { return CA.load('ca2_unlocked', {}); }
+  CA.isUnlocked = function (id) {
+    if (CA.isAdmin()) return true;
+    var c = CA.cohort(id);
+    return !!(c && c.pwHash && unlockedMap()[id] === c.pwHash);
+  };
+  CA.unlock = function (id, pw) {
+    var c = CA.cohort(id);
+    if (!c || !c.pwHash) return Promise.resolve(false);
+    return CA.hashPw(id, pw).then(function (h) {
+      if (h !== c.pwHash) return false;
+      var m = unlockedMap(); m[id] = h; CA.save('ca2_unlocked', m); return true;
+    });
+  };
+  CA.lock = function (id) { var m = unlockedMap(); delete m[id]; CA.save('ca2_unlocked', m); };
+  CA.cohortName = function (id) { var c = $.grep(CA.cohorts(), function (x) { return x.id === id; })[0]; return c ? c.name : ''; };
+  // 학생이 고른 기수를 기억 (없으면 가장 최근 기수)
+  CA.currentCohort = function (want) {
+    var list = CA.cohorts(), ids = $.map(list, function (c) { return c.id; }), saved;
+    if (want && $.inArray(want, ids) > -1) { try { localStorage.setItem('ca2_my_cohort', want); } catch (e) {} return want; }
+    try { saved = localStorage.getItem('ca2_my_cohort'); } catch (e) {}
+    return saved && $.inArray(saved, ids) > -1 ? saved : ids[ids.length - 1];
+  };
+  /* 수업자료 (기수별) · 오픈 자료 (전체 공개) */
+  CA.posts = function () {
+    var first = CA.cohorts()[0].id;
+    return $.map(CA.load('ca2_posts', window.SITE_DATA.posts), function (p) { p.cohort = p.cohort || first; return p; });
+  };
+  CA.openPosts = function () { return CA.load('ca2_open', window.SITE_DATA.open); };
+  CA.refs = function () { return CA.load('ca2_refs', window.SITE_DATA.refs); };
+  CA.hasCat = function (p, c) { return c === 'all' || $.inArray(c, p.cats || []) > -1; };
+
+  /* ---------- 썸네일 · 태그 HTML (메인 · 자료실 공용) ---------- */
+  // 대표 이미지: 직접 지정한 썸네일 → 없으면 본문의 첫 번째 이미지
+  CA.coverOf = function (p) {
+    if (p.thumb) return p.thumb;
+    var m = /<img[^>]+src="([^"]+)"/i.exec(p.body || '');
+    return m ? $('<textarea>').html(m[1]).val() : '';
+  };
+  CA.thumbHtml = function (p) {
+    var c = CA.CAT[(p.cats || ['html'])[0]] || CA.CAT.html, cover = CA.coverOf(p);
+    return '<div class="thumb" style="--c:' + c.bg + ';--fg:' + c.fg + '">' +
+      (cover
+        ? '<img src="' + CA.esc(cover) + '" alt="" loading="lazy" decoding="async">'
+        : '<code>' + CA.esc(p.glyph || c.glyph) + '</code>') +
+      (p.fileUrl ? '<span class="thumb__file">↓ File</span>' : p.url ? '<span class="thumb__file">↗ Link</span>' : '') +
+    '</div>';
+  };
+  CA.tagsHtml = function (p) {
+    return $.map(p.cats || [], function (c) { return CA.CAT[c] ? '<span class="tag tag--' + c + '">' + CA.CAT[c].name + '</span>' : ''; }).join('');
+  };
+
+  /* ---------- 자료 리스트 한 줄 (수업자료실 · 오픈 자료실 공용) ---------- */
+  CA.host = function (u) { return CA.safeUrl(u).replace(/^https?:\/\//, '').split('/')[0]; };
+  CA.rowHtml = function (p, i) {
+    var hasFile = !!p.fileUrl, link = CA.safeUrl(p.url),
+        canPreview = !!p.preview || /\.html?$/i.test(p.fileName || '') && /^data:/.test(p.fileUrl || ''),
+        id = CA.esc(p.id), info;
+    if (hasFile) info = '<p class="frow__file"><b title="' + CA.esc(p.fileName) + '">' + CA.esc(p.fileName) + '</b><span>' + CA.fmtSize(p.fileSize) + '</span></p>';
+    else if (link) info = '<p class="frow__file is-link"><b>' + CA.esc(CA.host(link)) + '</b><span>링크</span></p>';
+    else info = '<p class="frow__file is-none">첨부 없음</p>';
+    return '<li class="frow" id="' + id + '">' +
+      '<span class="frow__no">' + CA.pad(i + 1) + '</span>' +
+      '<div class="frow__main">' +
+        '<div class="frow__tags">' + CA.tagsHtml(p) + '</div>' +
+        '<h2 class="frow__title">' + CA.esc(p.title) + '</h2>' +
+        (p.desc ? '<p class="frow__desc">' + CA.esc(p.desc) + '</p>' : '') +
+      '</div>' + info +
+      '<time class="frow__date" datetime="' + CA.esc(p.date) + '">' + CA.fmtDate(p.date) + '</time>' +
+      '<div class="frow__btns">' +
+        (canPreview ? '<button type="button" class="btn btn--line btn--sm js-preview" data-id="' + id + '">미리보기 <span class="arr" aria-hidden="true">↗</span></button>' : '') +
+        (link ? '<a class="btn ' + (hasFile ? 'btn--line' : 'btn--ink') + ' btn--sm" href="' + CA.esc(link) + '" target="_blank" rel="noopener noreferrer">바로가기 <span class="arr" aria-hidden="true">↗</span><span class="sr-only">(새 창)</span></a>' : '') +
+        (hasFile ? '<a class="btn btn--ink btn--sm" href="' + CA.esc(p.fileUrl) + '" download="' + CA.esc(p.fileName) + '">다운로드 <span class="arr" aria-hidden="true">↓</span></a>' : '') +
+        '<div class="admin-actions admin-only">' +
+          '<button type="button" class="abtn js-post-edit" data-id="' + id + '">수정</button>' +
+          '<button type="button" class="abtn abtn--del js-post-del" data-id="' + id + '">삭제</button>' +
+        '</div>' +
+      '</div>' +
+    '</li>';
+  };
+
+  /* ---------- 오픈 자료 갤러리 카드 ---------- */
+  CA.postUrl = function (id) { return 'post.html?id=' + encodeURIComponent(id); };
+  CA.cardHtml = function (p) {
+    var id = CA.esc(p.id);
+    return '<li class="gcard" id="' + id + '">' +
+      '<a href="' + CA.postUrl(p.id) + '" class="gcard__link">' +
+        CA.thumbHtml(p) +
+        '<div class="gcard__meta">' + CA.tagsHtml(p) + '<span class="gcard__date">' + CA.fmtDate(p.date) + '</span></div>' +
+        '<h2 class="gcard__title">' + CA.esc(p.title) + '</h2>' +
+        (p.desc ? '<p class="gcard__desc">' + CA.esc(p.desc) + '</p>' : '') +
+      '</a>' +
+      '<div class="admin-actions admin-only">' +
+        '<a class="abtn" href="' + CA.postUrl(p.id) + '&amp;edit=1">수정</a>' +
+        '<button type="button" class="abtn abtn--del js-post-del" data-id="' + id + '">삭제</button>' +
+      '</div>' +
+    '</li>';
+  };
+
+  /* ---------- 블로그 본문 정리 (허용한 태그 · 속성만 남긴다) ---------- */
+  var ALLOW = { P: 1, BR: 1, H2: 1, H3: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, S: 1, STRIKE: 1, BLOCKQUOTE: 1,
+                UL: 1, OL: 1, LI: 1, A: 1, IMG: 1, HR: 1, FIGURE: 1, FIGCAPTION: 1, DIV: 1, SPAN: 1, FONT: 1 };
+  var DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, SVG: 1, MATH: 1 };
+  function safeImg(src) { return /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src) || /^https?:\/\//i.test(src) || /^(files|images)\//.test(src); }
+  CA.sanitize = function (html) {
+    var doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html'), root = doc.body.firstChild;
+    (function clean(node) {
+      $(node).contents().each(function () {
+        if (this.nodeType === 3) return;
+        if (this.nodeType !== 1) { this.parentNode.removeChild(this); return; }
+        var tag = this.tagName;
+        if (DROP[tag]) { this.parentNode.removeChild(this); return; }
+        clean(this);
+        if (!ALLOW[tag]) { $(this).replaceWith(this.childNodes); return; }
+        var keep = {};
+        if (tag === 'A') { var h = CA.safeUrl(this.getAttribute('href')); if (h) { keep.href = h; keep.target = '_blank'; keep.rel = 'noopener noreferrer'; } }
+        if (tag === 'IMG') { var s = this.getAttribute('src') || ''; if (!safeImg(s)) { this.parentNode.removeChild(this); return; } keep.src = s; keep.alt = this.getAttribute('alt') || ''; }
+        if (tag === 'FONT' && /^#[0-9a-f]{3,6}$/i.test(this.getAttribute('color') || '')) keep.style = 'color:' + this.getAttribute('color');
+        var st = this.getAttribute('style') || '', out = [];
+        var al = /text-align:\s*(left|center|right)/i.exec(st); if (al) out.push('text-align:' + al[1].toLowerCase());
+        var co = /(?:^|;)\s*color:\s*(#[0-9a-f]{3,6}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))/i.exec(st); if (co) out.push('color:' + co[1]);
+        if (/font-weight:\s*(bold|[6-9]00)/i.test(st)) out.push('font-weight:700');
+        if (/font-style:\s*italic/i.test(st)) out.push('font-style:italic');
+        var td = /text-decoration(?:-line)?:\s*([a-z\- ]+)/i.exec(st);
+        if (td && /underline|line-through/i.test(td[1])) out.push('text-decoration:' + (td[1].match(/underline|line-through/gi) || []).join(' ').toLowerCase());
+        if (out.length) keep.style = out.join(';');
+        while (this.attributes.length) this.removeAttribute(this.attributes[0].name);
+        for (var k in keep) this.setAttribute(k, keep[k]);
+      });
+    })(root);
+    return root.innerHTML;
+  };
+  CA.textOf = function (html) { return $.trim($('<div>').html(CA.sanitize(html)).text().replace(/\s+/g, ' ')); };
+
+  /* ---------- 토스트 ---------- */
+  var toastTimer;
+  CA.toast = function (msg) {
+    var $t = $('#toast');
+    if (!$t.length) $t = $('<p class="toast" id="toast" role="status" aria-live="polite"></p>').appendTo('body');
+    $t.text(msg).addClass('is-show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $t.removeClass('is-show'); }, 2200);
+  };
+
+  /* ---------- 모달 공통 (열기 · 닫기 · 포커스 가두기) ---------- */
+  var lastFocus = null;
+  CA.openModal = function (id) {
+    lastFocus = document.activeElement;
+    var $m = $('#' + id).prop('hidden', false); $('body').addClass('is-locked');
+    setTimeout(function () { $m.find('input:not([type=radio]):not([type=hidden]), textarea, select').first().trigger('focus'); }, 50);
+  };
+  CA.closeModal = function ($m) {
+    ($m || $('.modal:not([hidden])')).prop('hidden', true); $('body').removeClass('is-locked');
+    if (lastFocus) lastFocus.focus();
+  };
+  $(document).on('click', '.js-modal-close', function () { CA.closeModal($(this).closest('.modal')); });
+  $(document).on('keydown', '.modal', function (e) {
+    if (e.key === 'Escape') CA.closeModal($(this));
+    if (e.key === 'Tab') {
+      var $f = $(this).find('a, button:not(:disabled), input:not(:disabled), select, textarea').filter(':visible');
+      var first = $f[0], last = $f[$f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+      else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+    }
+  });
+
+  /* ---------- 관리자 모드 ----------
+   * ⚠ 화면 데모용. 버튼을 숨기는 것만으로는 보안이 되지 않는다.
+   *   운영 단계에서 Firebase Authentication 등 서버 인증으로 교체 (기획서 §기능 명세).
+   */
+  var DEMO_ADMIN_PW = 'admin2026';
+  CA.isAdmin = function () { try { return sessionStorage.getItem('ca2_admin') === '1'; } catch (e) { return false; } };
+  function setAdmin(on) {
+    try { on ? sessionStorage.setItem('ca2_admin', '1') : sessionStorage.removeItem('ca2_admin'); } catch (e) {}
+    $('body').toggleClass('is-admin', on);
+    $('.js-admin').attr('aria-label', on ? '관리자 로그아웃' : '관리자 로그인').find('.txt').text(on ? '로그아웃' : '관리자');
+    $(document).trigger('ca:admin', [on]);
+  }
+  CA.requireAdmin = function () { if (CA.isAdmin()) return true; CA.openModal('loginModal'); return false; };
+
+  $(function () {
+    var $win = $(window), $body = $('body'), $header = $('#header');
+    setAdmin(CA.isAdmin());
+
+    $(document).on('click', 'a[href="#"]', function (e) { e.preventDefault(); });
+
+    // 관리자 로그인 · 로그아웃
+    $(document).on('click', '.js-admin', function (e) {
+      e.preventDefault();
+      if (CA.isAdmin()) { setAdmin(false); CA.toast('로그아웃했어요.'); }
+      else { $('#loginMsg').text(''); $('#loginPw').val(''); CA.openModal('loginModal'); }
+    });
+    $('#loginForm').on('submit', function (e) {
+      e.preventDefault();
+      var $pw = $('#loginPw');
+      if ($pw.val() === DEMO_ADMIN_PW) {
+        CA.closeModal($('#loginModal')); setAdmin(true); CA.toast('관리자 모드로 전환했어요.');
+      } else {
+        $pw.removeClass('is-error'); void $pw[0].offsetWidth; $pw.addClass('is-error').val('').trigger('focus');
+        $('#loginMsg').text('비밀번호가 맞지 않습니다.');
+      }
+    });
+
+    /* ---------- Header: 스크롤 · 메가메뉴 · 모바일 메뉴 ---------- */
+    var lastY = 0;
+    $win.on('scroll.header', function () {
+      var y = $win.scrollTop();
+      $header.toggleClass('is-scrolled', y > 10);
+      $header.toggleClass('is-hidden', y > 400 && y > lastY && !$header.hasClass('is-open') && !$header.hasClass('is-mega'));
+      lastY = y;
+    }).trigger('scroll.header');
+
+    var isDesktop = function () { return window.innerWidth > 1024; };
+    $('#gnb')
+      .on('mouseenter focusin', function () { if (isDesktop()) $header.addClass('is-mega'); })
+      .on('mouseleave', function () { $header.removeClass('is-mega'); })
+      .on('focusout', function () {
+        var self = this;
+        setTimeout(function () { if (!$.contains(self, document.activeElement)) $header.removeClass('is-mega'); }, 0);
+      });
+
+    var $menuBtn = $('.js-menu-toggle');
+    function setMenu(open) {
+      $header.toggleClass('is-open', open);
+      $body.toggleClass('is-locked', open);
+      $menuBtn.attr({ 'aria-expanded': open, 'aria-label': open ? '전체 메뉴 닫기' : '전체 메뉴 열기' });
+    }
+    $menuBtn.on('click', function () { setMenu(!$header.hasClass('is-open')); });
+    $('#gnb').on('click', 'a:not([href="#"])', function () { setMenu(false); $header.removeClass('is-mega'); });
+    $win.on('resize', function () { if (isDesktop()) setMenu(false); });
+
+    /* ---------- 섹션 진입 모션 · 제목 write-on ---------- */
+    $('[data-split]').each(function () { CA.splitWords(this); });
+    CA.observe($('.reveal, [data-split]'));
+  });
+
+  /* ---------- 단어 단위 write-on: [data-split] ---------- */
+  CA.splitWords = function (el, baseDelay) {
+    var $el = $(el), i = 0, step = 0.07;
+    if ($el.data('split-done')) return;
+    (function walk(node) {
+      $(node).contents().each(function () {
+        if (this.nodeType === 3) {
+          var parts = this.nodeValue.split(/(\s+)/), frag = document.createDocumentFragment();
+          parts.forEach(function (p) {
+            if (!p) return;
+            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
+            var w = document.createElement('span'); w.className = 'w';
+            var inner = document.createElement('span'); inner.textContent = p;
+            inner.style.setProperty('--d', ((baseDelay || 0) + i++ * step).toFixed(2) + 's');
+            w.appendChild(inner); frag.appendChild(w);
+          });
+          this.parentNode.replaceChild(frag, this);
+        } else if (this.nodeType === 1) { walk(this); }
+      });
+    })(el);
+    $el.data('split-done', true);
+  };
+
+  var io = null;
+  CA.observe = function ($els) {
+    if (CA.reduceMotion || !('IntersectionObserver' in window)) { $els.addClass('is-in is-written'); return; }
+    if (!io) io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in', 'is-written'); io.unobserve(en.target);
+      });
+    }, { threshold: 0.12 });
+    $els.each(function () { io.observe(this); });
+  };
+
+  /* ---------- 파일 → dataURL (관리자 업로드) ---------- */
+  CA.MAX_FILE = 3 * 1024 * 1024; // 1차 localStorage 저장 한도
+  CA.readFile = function (file) {
+    var d = $.Deferred(), r = new FileReader();
+    r.onload = function () { d.resolve(r.result); };
+    r.onerror = function () { d.reject(); };
+    r.readAsDataURL(file);
+    return d.promise();
+  };
+  // 이미지는 긴 변 max(기본 900px) JPEG 로 줄여서 저장 — 브라우저 저장 공간 절약
+  CA.resizeImage = function (file, max) {
+    max = max || 900;
+    var d = $.Deferred();
+    CA.readFile(file).done(function (url) {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        d.resolve(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { d.reject(); };
+      img.src = url;
+    }).fail(function () { d.reject(); });
+    return d.promise();
+  };
+})(jQuery);
