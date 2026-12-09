@@ -9,9 +9,10 @@ window.SITE_DATA = {
 
   // 기수 목록 — 관리자 모드에서 추가 · 삭제 · 비밀번호 변경
   // pwHash = SHA-256('ca2|기수id|비밀번호'). 비밀번호 원문은 코드에 남기지 않는다.
-  // 12기 처음 비밀번호: class12  → 관리자 모드에서 꼭 바꿔 주세요.
+  // 마지막 기수가 처음 접속한 학생에게 기본으로 선택된다.
   cohorts: [
-    { id: 'c12', name: '12기', pwHash: 'f3a45902de4ac0d9b0af6d19eba7595bc22eb11113d926914af31ceba6b23ed4' }
+    { id: 'c12', name: '260620', pwHash: 'eaa9cc6bf1eceeab42e0043b47eb574110bde9f30a5b0a1c7b3b783224ac48a0' },
+    { id: 'c261203', name: '261203', pwHash: '3f40f140d7d4cd9258d075ff78357161b38c43c6cdf38defc7b6cf45afc01643' }
   ],
 
   posts: [
