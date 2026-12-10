@@ -4,7 +4,7 @@
 @use 'sass:map';
 @use 'tokens' as *;
 
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: $header-h; }
 body {
   margin: 0; background: $c-bg; color: $c-ink;

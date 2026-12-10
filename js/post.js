@@ -1,19 +1,38 @@
 /* =========================================================
- * CLASS ARCHIVE v2 — post.js (오픈 자료 블로그 글)
- *   post.html?id=…        글 보기 (이전 · 다음 글)
- *   post.html?id=…&edit=1 관리자: 수정
- *   post.html?write=1     관리자: 새 글 (&cat=design|coding|trend)
+ * CLASS ARCHIVE v2 — post.js (블로그형 상세 페이지 공용)
+ *   post.html   <body data-kind="open">  오픈 자료 글
+ *   lesson.html <body data-kind="class"> 수업자료 글 (기수 · 수업일 · 첨부파일 · 미리보기)
+ *   ?id=…        글 보기 (이전 · 다음 글)
+ *   ?id=…&edit=1 관리자: 수정
+ *   ?write=1     관리자: 새 글 (&cat=… &cohort=…)
  * 글쓰기는 이미지 + 텍스트 에디터 (사진 버튼 · 붙여넣기 · 끌어다 놓기)
  * ========================================================= */
 $(function () {
   'use strict';
 
-  var CA = window.CA, KEY = 'ca2_open';
+  var CA = window.CA;
+  var IS_CLASS = $('body').data('kind') === 'class';
+  var KEY = IS_CLASS ? 'ca2_posts' : 'ca2_open';
+  var CATS = IS_CLASS ? CA.CLASS_CATS : CA.OPEN_CATS;
+  var LIST_NAME = IS_CLASS ? '수업자료' : '오픈 자료';
+  function urlOf(id) { return (IS_CLASS ? 'lesson.html' : 'post.html') + '?id=' + encodeURIComponent(id); }
+  function listUrl(p, cat) {
+    var q = [];
+    if (IS_CLASS && p) q.push('cohort=' + encodeURIComponent(p.cohort));
+    if (cat) q.push('cat=' + cat);
+    return (IS_CLASS ? 'archive.html' : 'library.html') + (q.length ? '?' + q.join('&') : '');
+  }
   var params = new URLSearchParams(location.search);
   var $view = $('#postView'), $editor = $('#editor'), $body = $('#editorBody'), body = $body[0];
   var currentId = params.get('id'), editing = null, dirty = false, wantEditor = null;
 
-  function all() { return CA.openPosts(); }
+  function all() { return IS_CLASS ? CA.posts() : CA.openPosts(); }
+  // 이전 · 다음 글 범위: 수업자료는 같은 기수 · 수업일 최신순
+  function siblings(p) {
+    if (!IS_CLASS) return all();
+    return $.grep(all(), function (x) { return x.cohort === p.cohort; })
+      .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+  }
   function find(id) { return $.grep(all(), function (p) { return p.id === id; })[0]; }
   function catOf(p) { return (p.cats || [])[0]; }
 
@@ -21,39 +40,54 @@ $(function () {
    * 글 보기
    * ========================================================= */
   function renderView() {
-    var list = all(), i = -1;
-    $.each(list, function (k, p) { if (p.id === currentId) i = k; });
-    var p = list[i];
+    var p = find(currentId), list = p ? siblings(p) : [], i = -1;
+    $.each(list, function (k, x) { if (x.id === currentId) i = k; });
     $editor.prop('hidden', true); $view.prop('hidden', false);
     if (!p) {
       document.title = '글을 찾을 수 없어요 — CLASS ARCHIVE';
       $view.html('<div class="container post__wrap post__empty"><h1 class="post__title">글을 찾을 수 없어요</h1>' +
-        '<p class="post__lead">삭제되었거나 주소가 바뀐 글이에요.</p><a href="library.html" class="btn btn--ink">오픈 자료 목록</a></div>');
+        '<p class="post__lead">삭제되었거나 주소가 바뀐 글이에요.</p><a href="' + listUrl() + '" class="btn btn--ink">' + LIST_NAME + ' 목록</a></div>');
+      return;
+    }
+    // 수업자료: 기수 비밀번호를 연 사람(또는 관리자)만
+    if (IS_CLASS && !CA.isUnlocked(p.cohort)) {
+      var cn = CA.esc(CA.cohortName(p.cohort));
+      document.title = '수업자료 — CLASS ARCHIVE';
+      $view.html('<div class="container post__wrap"><ul class="flist"><li class="lockbox">' +
+        '<span class="lockbox__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' +
+        '<h1 class="lockbox__title">' + cn + ' 수업자료는 비밀번호가 필요해요</h1>' +
+        '<p class="lockbox__desc">강사에게 받은 ' + cn + ' 비밀번호를 입력하세요.</p>' +
+        '<form class="lockbox__form" id="unlockForm" novalidate><label for="cohortPw" class="sr-only">' + cn + ' 비밀번호</label>' +
+        '<input type="password" id="cohortPw" class="modal__input" placeholder="Password" autocomplete="off"><button type="submit" class="btn btn--ink">열기</button></form>' +
+        '<p class="modal__msg" id="unlockMsg" role="alert"></p></li></ul></div>');
       return;
     }
     document.title = p.title + ' — CLASS ARCHIVE';
     var c = CA.CAT[catOf(p)], link = CA.safeUrl(p.url);
+    var canPreview = IS_CLASS && (!!p.preview || /\.html?$/i.test(p.fileName || '') && /^data:/.test(p.fileUrl || ''));
     var bodyHtml = p.body ? CA.sanitize(p.body) : (p.desc ? '<p>' + CA.esc(p.desc) + '</p>' : '');
     var older = list[i + 1], newer = list[i - 1];
     function navItem(q, label, cls) {
-      return q ? '<a class="post__navitem ' + cls + '" href="' + CA.postUrl(q.id) + '"><span>' + label + '</span><b>' + CA.esc(q.title) + '</b></a>'
+      return q ? '<a class="post__navitem ' + cls + '" href="' + urlOf(q.id) + '"><span>' + label + '</span><b>' + CA.esc(q.title) + '</b></a>'
                : '<span class="post__navitem ' + cls + ' is-none"><span>' + label + '</span><b>없음</b></span>';
     }
     $view.html('<div class="container post__wrap">' +
-      '<ol class="page-hero__crumb" aria-label="현재 위치"><li><a href="index.html">Home</a></li><li><a href="library.html">오픈 자료</a></li>' +
-        (c ? '<li><a href="library.html?cat=' + catOf(p) + '">' + c.name + '</a></li>' : '') + '</ol>' +
+      '<ol class="page-hero__crumb" aria-label="현재 위치"><li><a href="index.html">Home</a></li><li><a href="' + listUrl(p) + '">' + LIST_NAME + (IS_CLASS ? ' · ' + CA.esc(CA.cohortName(p.cohort)) : '') + '</a></li>' +
+        (c ? '<li><a href="' + listUrl(p, catOf(p)) + '">' + c.name + '</a></li>' : '') + '</ol>' +
       '<header class="post__head">' +
         '<div class="post__tags">' + CA.tagsHtml(p) + '</div>' +
         '<h1 class="post__title">' + CA.esc(p.title) + '</h1>' +
-        '<div class="post__meta"><span class="post__author">CLASS ARCHIVE</span><time datetime="' + CA.esc(p.date) + '">' + CA.fmtDate(p.date) + '</time>' +
+        '<div class="post__meta"><span class="post__author">' + (IS_CLASS ? CA.esc(CA.cohortName(p.cohort)) + ' 수업' : 'CLASS ARCHIVE') + '</span>' +
+          '<time datetime="' + CA.esc(p.date) + '">' + (IS_CLASS ? '수업일 ' : '') + CA.fmtDate(p.date) + '</time>' +
           '<div class="admin-actions admin-only"><button type="button" class="abtn js-edit">수정</button><button type="button" class="abtn abtn--del js-del">삭제</button></div>' +
         '</div>' +
       '</header>' +
       '<div class="post__body">' + bodyHtml + '</div>' +
       (link ? '<a class="post__ext" href="' + CA.esc(link) + '" target="_blank" rel="noopener noreferrer"><span>원문 · 참고 링크</span><b>' + CA.esc(CA.host(link)) + '</b><i aria-hidden="true">↗</i><span class="sr-only">(새 창)</span></a>' : '') +
+      (canPreview ? '<button type="button" class="post__ext js-preview"><span>결과 미리보기</span><b>예제 화면을 새 창으로 열어요</b><i aria-hidden="true">↗</i></button>' : '') +
       (p.fileUrl ? '<a class="post__ext post__ext--file" href="' + CA.esc(p.fileUrl) + '" download="' + CA.esc(p.fileName) + '"><span>첨부파일</span><b>' + CA.esc(p.fileName) + ' · ' + CA.fmtSize(p.fileSize) + '</b><i aria-hidden="true">↓</i></a>' : '') +
       '<nav class="post__nav" aria-label="다른 글">' + navItem(older, '이전 글', 'is-prev') +
-        '<a class="btn btn--line post__list" href="library.html' + (c ? '?cat=' + catOf(p) : '') + '">목록</a>' + navItem(newer, '다음 글', 'is-next') + '</nav>' +
+        '<a class="btn btn--line post__list" href="' + listUrl(p) + '">목록</a>' + navItem(newer, '다음 글', 'is-next') + '</nav>' +
     '</div>');
   }
 
@@ -62,7 +96,24 @@ $(function () {
     if (!CA.requireAdmin()) return;
     var p = find(currentId);
     if (!p || !window.confirm('"' + p.title + '" 글을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
-    if (CA.save(KEY, $.grep(all(), function (x) { return x.id !== p.id; }))) location.href = 'library.html';
+    if (CA.save(KEY, $.grep(all(), function (x) { return x.id !== p.id; }))) location.href = listUrl(p);
+  });
+  // 결과 미리보기 (수업자료)
+  $view.on('click', '.js-preview', function () {
+    var p = find(currentId); if (!p) return;
+    if (p.preview) { window.open(p.preview, '_blank', 'noopener'); return; }
+    fetch(p.fileUrl).then(function (r) { return r.text(); }).then(function (txt) {
+      window.open(URL.createObjectURL(new Blob([txt], { type: 'text/html' })), '_blank', 'noopener');
+    });
+  });
+  // 잠긴 기수 열기
+  $view.on('submit', '#unlockForm', function (e) {
+    e.preventDefault();
+    var p = find(currentId), $pw = $('#cohortPw');
+    CA.unlock(p.cohort, $pw.val()).then(function (ok) {
+      if (ok) { renderView(); return; }
+      $pw.val('').trigger('focus'); $('#unlockMsg').text('비밀번호가 맞지 않아요.');
+    });
   });
 
   /* =========================================================
@@ -75,12 +126,18 @@ $(function () {
     $('#editorUsage').text('브라우저 저장 공간 약 ' + pct + '% 사용 중 · 사진은 자동으로 줄여서 저장돼요.').toggleClass('is-warn', pct > 80);
   }
 
-  function openEditor(p, cat) {
+  function openEditor(p, cat, cohortId) {
     editing = p || null;
     $view.prop('hidden', true); $editor.prop('hidden', false);
     $('#editorLabel').text(p ? 'Edit Post' : 'New Post');
     $('.js-editor-save').text(p ? '수정 완료' : '발행');
-    var c = p ? catOf(p) : (CA.CAT[cat] && /design|coding|trend/.test(cat) ? cat : 'design');
+    var c = p ? catOf(p) : ($.inArray(cat, CATS) > -1 ? cat : CATS[0]);
+    if (IS_CLASS) {
+      var coh = p ? p.cohort : CA.currentCohort(cohortId);
+      $('#editorCohort').html($.map(CA.cohorts(), function (x) { return '<option value="' + CA.esc(x.id) + '">' + CA.esc(x.name) + '</option>'; }).join('')).val(coh);
+      $('#editorDate').val(p ? p.date : CA.today());
+      $('#editorPreview').val(p ? p.preview || '' : '');
+    }
     $('input[name=ecat][value=' + c + ']').prop('checked', true);
     $('#editorTitle').val(p ? p.title : '');
     $body.html(p ? (p.body ? CA.sanitize(p.body) : (p.desc ? '<p>' + CA.esc(p.desc) + '</p>' : '')) : '');
@@ -98,7 +155,7 @@ $(function () {
   function closeEditor() {
     dirty = false;
     if (editing) { renderView(); return; }
-    location.href = 'library.html';
+    location.href = listUrl();
   }
 
   $editor.on('input change', 'input, textarea, [contenteditable]', function () { dirty = true; });
@@ -193,14 +250,18 @@ $(function () {
     if (!text && !hasImg) { $msg.text('본문을 입력하세요.'); body.focus(); return; }
     if (urlRaw && !url) { $msg.text('링크는 http:// 또는 https:// 로 시작해야 해요.'); $('#editorUrl').trigger('focus'); return; }
     if (file && file.size > CA.MAX_FILE) { $msg.text('첨부파일이 3MB를 넘어요. (' + CA.fmtSize(file.size) + ')'); return; }
+    var preview = IS_CLASS ? $.trim($('#editorPreview').val()) : '';
+    if (preview && /^\s*javascript:/i.test(preview)) { $msg.text('미리보기 주소를 확인하세요.'); return; }
+    if (IS_CLASS && !/^\d{4}-\d{2}-\d{2}$/.test($('#editorDate').val())) { $msg.text('수업일을 선택하세요.'); $('#editorDate').trigger('focus'); return; }
 
     var old = editing;
     var data = $.extend({}, old || {}, {
       id: old ? old.id : CA.uid(), cats: [$('input[name=ecat]:checked').val()], title: title, body: html, url: url,
       desc: descIn || (text.length > 110 ? text.slice(0, 110) + '…' : text), descManual: !!descIn,
-      date: old ? old.date : CA.today()
+      date: IS_CLASS ? $('#editorDate').val() : (old ? old.date : CA.today())
     });
-    delete data.thumb; // 대표 이미지는 본문 첫 사진
+    if (IS_CLASS) { data.cohort = $('#editorCohort').val(); data.preview = preview; }
+    if (/<img/i.test(html)) delete data.thumb; // 본문에 사진이 있으면 첫 사진이 대표 이미지
     var $btn = $(this).prop('disabled', true);
     (file ? CA.readFile(file) : $.Deferred().resolve(null).promise()).done(function (fileUrl) {
       if (fileUrl) { data.fileUrl = fileUrl; data.fileName = file.name; data.fileSize = file.size; }
@@ -209,7 +270,7 @@ $(function () {
       else list.unshift(data);
       if (CA.save(KEY, list)) {
         dirty = false; editing = null; currentId = data.id;
-        history.replaceState(null, '', CA.postUrl(data.id));
+        history.replaceState(null, '', urlOf(data.id));
         renderView(); window.scrollTo(0, 0);
         CA.toast(old ? '수정했어요.' : '발행했어요.');
       } else {
@@ -231,16 +292,16 @@ $(function () {
   }
   $(document).on('ca:admin', function (e, on) {
     if (on && wantEditor) { var fn = wantEditor; wantEditor = null; fn(); return; }
-    if (!on && !$editor.prop('hidden')) { dirty = false; editing = null; if (currentId) renderView(); else location.href = 'library.html'; }
+    if (!on && !$editor.prop('hidden')) { dirty = false; editing = null; if (currentId) renderView(); else location.href = listUrl(); }
   });
 
   if (params.get('write')) {
-    history.replaceState(null, '', 'post.html?write=1');
-    needAdmin(function () { openEditor(null, params.get('cat')); });
+    history.replaceState(null, '', (IS_CLASS ? 'lesson.html' : 'post.html') + '?write=1');
+    needAdmin(function () { openEditor(null, params.get('cat'), params.get('cohort')); });
   } else {
     renderView();
     if (params.get('edit') && find(currentId)) {
-      history.replaceState(null, '', CA.postUrl(currentId));
+      history.replaceState(null, '', urlOf(currentId));
       needAdmin(function () { openEditor(find(currentId)); });
     }
   }

@@ -149,7 +149,7 @@ html.is-intro {
     span { background: linear-gradient(transparent 58%, rgba($c-ref, .28) 58%); }
     @include bp(lg) { grid-column: 2; grid-row: 2; }
   }
-  &__cat { @include label; font-size: 11px; color: $c-ink-2; @include bp(lg) { display: none; } }
+  &__cat { @include label; font-size: 14px; color: $c-ink-2; @include bp(lg) { display: none; } }
   &__ext { width: 52px; height: 52px; border-radius: 50%; border: 1px solid $c-line; display: flex; align-items: center; justify-content: center; font-size: 18px;
     transition: transform .5s $ease, background .3s, border-color .3s, color .3s;
     @include bp(lg) { grid-column: 3; grid-row: 1 / span 2; width: 44px; height: 44px; }

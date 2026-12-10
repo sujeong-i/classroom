@@ -17,26 +17,29 @@ window.SITE_DATA = {
 
   posts: [
     {
-      id: 'ex03', cohort: 'c12', cats: ['html', 'css'],
+      id: 'ex03', cohort: 'c12', cats: ['web'],
       title: '이미지 + 텍스트 카드 만들기',
       desc: 'div로 이미지 · 제목 · 설명을 한 덩어리로 묶고, 요소 선택자로 너비 · 글자 크기 · 색상을 지정하는 카드 예제입니다.',
       thumb: 'files/thumb-card.jpg', glyph: '',
+      body: '<h2>이번 시간에 만든 것</h2><p>div 하나로 이미지 · 제목 · 설명을 묶고, 요소 선택자로 너비 · 글자 크기 · 색상을 지정하는 카드 예제입니다.</p><p><img src="files/thumb-card.jpg" alt="카드 결과 화면"></p><h3>핵심 포인트</h3><ul><li>img 는 닫는 태그가 없는 단독 태그</li><li>div 너비를 정하면 안의 이미지도 같은 너비로 맞춘다</li><li>h2 · p 에 글자 크기 · 색상을 따로 지정</li></ul><p>아래 첨부파일을 내려받아 압축을 풀고 직접 바꿔 보세요.</p>',
       fileName: '03_이미지_텍스트예제.zip', fileUrl: 'files/03_이미지_텍스트예제.zip', fileSize: 411548,
       preview: 'files/ex03/03_이미지_텍스트예제.html', date: '2026-12-09'
     },
     {
-      id: 'ex02', cohort: 'c12', cats: ['html', 'css'],
+      id: 'ex02', cohort: 'c12', cats: ['web'],
       title: '인라인 태그와 <style> 선택자',
       desc: 'strong · b · em · i · span · a · img 태그의 차이를 보고, <style> 안에서 선택자로 배경 · 글자색 · 크기를 바꿔 봅니다.',
       thumb: 'files/thumb-mountain.jpg', glyph: '',
+      body: '<h2>이번 시간에 배운 것</h2><p>strong · b · em · i · span · a · img 태그의 차이를 보고, &lt;style&gt; 안에서 선택자로 배경 · 글자색 · 크기를 바꿔 봤어요.</p><p><img src="files/thumb-mountain.jpg" alt="예제에 쓴 이미지"></p><h3>헷갈리기 쉬운 것</h3><ul><li>strong 과 b 는 둘 다 굵지만 strong 은 의미(강조)가 있다</li><li>a 태그의 target="_blank" 는 새 창으로 연다</li><li>이미지 경로는 html 파일 위치를 기준으로 쓴다</li></ul>',
       fileName: '02_인라인태그.zip', fileUrl: 'files/02_인라인태그.zip', fileSize: 1388633,
       preview: 'files/ex02/02_인라인태그.html', date: '2026-12-09'
     },
     {
-      id: 'ex01', cohort: 'c12', cats: ['html'],
+      id: 'ex01', cohort: 'c12', cats: ['web'],
       title: '블록 태그 한눈에 보기',
       desc: 'h1~h6 제목, p 본문, div 그룹, ul · ol · li 목록 태그의 쓰임새를 화면에서 바로 비교하는 예제입니다.',
       thumb: '', glyph: '<h1>',
+      body: '<h2>이번 시간에 배운 것</h2><p>h1~h6 제목, p 본문, div 그룹, ul · ol · li 목록 태그의 쓰임새를 화면에서 바로 비교했어요.</p><blockquote>h1 은 페이지의 가장 큰 제목 — 한 페이지에 한 번 쓰는 것을 권장해요.</blockquote><p>결과 미리보기로 화면을 먼저 보고, 파일을 내려받아 태그를 바꿔 보세요.</p>',
       fileName: '01_블록태그.zip', fileUrl: 'files/01_블록태그.zip', fileSize: 708,
       preview: 'files/ex01/01_블록태그.html', date: '2026-12-09'
     }

@@ -38,39 +38,47 @@
 .flist {
   border-top: 1px solid $c-ink;
   &__head {
-    display: grid; grid-template-columns: 56px minmax(0, 1fr) 280px 110px 260px; gap: 24px; align-items: center;
+    display: grid; grid-template-columns: 56px minmax(0, 1fr) 260px 110px 150px; gap: 24px; align-items: center;
     padding: 14px 8px; border-top: 1px solid $c-line; @include label; font-size: 11px; color: $c-ink-2;
     @include bp(lg) { display: none; }
   }
   &__empty { padding: 100px 20px; text-align: center; color: $c-ink-2; border-bottom: 1px solid $c-line; }
 }
+// 한 줄 전체가 상세 페이지 링크
 .frow {
-  position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) 280px 110px 260px; gap: 24px; align-items: center;
-  padding: 32px 8px; border-bottom: 1px solid $c-line; isolation: isolate; animation: gIn .6s $ease both;
+  position: relative; border-bottom: 1px solid $c-line; isolation: isolate; animation: gIn .6s $ease both;
   &::before { content: ''; position: absolute; inset: 0; z-index: -1; background: $c-paper; transform: scaleY(0); transform-origin: bottom; transition: transform .5s $ease; }
   &:hover::before, &:target::before { transform: none; }
   &:target { box-shadow: inset 4px 0 0 $c-tool; }
-  @include bp(lg) {
-    grid-template-columns: 40px minmax(0, 1fr); gap: 14px 16px; padding: 28px 4px;
-    > :nth-child(n+3) { grid-column: 2; }
-  }
 
+  &__link {
+    display: grid; grid-template-columns: 56px minmax(0, 1fr) 260px 110px 150px; gap: 24px; align-items: center; padding: 32px 8px;
+    @include bp(lg) {
+      grid-template-columns: 40px minmax(0, 1fr); gap: 12px 16px; padding: 28px 4px;
+      > :nth-child(n+3) { grid-column: 2; }
+    }
+  }
   &__no { font-size: 14px; color: $c-ink-2; font-variant-numeric: tabular-nums; align-self: start; padding-top: 4px; }
-  &__tags { display: flex; gap: 6px; }
+  &__tags { display: flex; gap: 6px; flex-wrap: wrap; }
   &__title { margin-top: 12px; font-size: clamp(24px, 2.2vw, 34px); font-weight: 600; line-height: 1.25; letter-spacing: -0.035em; }
-  &__desc { margin-top: 8px; max-width: 720px; color: $c-ink-2; font-size: 16px; line-height: 1.6; }
+  &__link:hover &__title { text-decoration: underline; text-underline-offset: 6px; }
+  &__desc { margin-top: 8px; max-width: 720px; color: $c-ink-2; font-size: 16px; line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
   &__file {
     display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px;
     b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     span { flex-shrink: 0; color: $c-ink-2; font-variant-numeric: tabular-nums; }
-    &::before { content: '↓'; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: $c-tool; font-weight: 800; }
+    &::before { content: '⎘'; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: $c-tool; font-weight: 800; }
     &.is-none { color: $c-ink-2; &::before { content: '–'; background: rgba($c-ink, .07); } }
   }
   &__date { font-size: 14px; color: $c-ink-2; font-variant-numeric: tabular-nums; }
-  &__btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
-    @include bp(lg) { justify-content: flex-start; }
-    .admin-actions { flex-basis: 100%; justify-content: flex-end; @include bp(lg) { justify-content: flex-start; } }
+  &__go { justify-self: end; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; white-space: nowrap;
+    i { width: 40px; height: 40px; border-radius: 50%; border: 1px solid $c-line; display: inline-flex; align-items: center; justify-content: center; font-style: normal; transition: all .3s $ease; }
+    @include bp(lg) { justify-self: start; }
   }
+  &__link:hover &__go i { background: $c-ink; color: $c-on-dark; border-color: $c-ink; transform: translateX(4px); }
+  > .admin-actions { position: absolute; right: 8px; bottom: 10px; z-index: 2; @include bp(lg) { position: static; padding: 0 4px 20px 60px; } }
 }
 @keyframes gIn { from { opacity: 0; transform: translateY(28px); } }
 

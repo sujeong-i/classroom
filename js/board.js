@@ -12,7 +12,7 @@ $(function () {
   var isClass = $('body').data('board') === 'class';
   var KEY = isClass ? 'ca2_posts' : 'ca2_open';
   var getAll = isClass ? CA.posts : CA.openPosts;
-  var CATS = isClass ? ['html', 'css'] : ['design', 'coding', 'trend'];
+  var CATS = isClass ? CA.CLASS_CATS : CA.OPEN_CATS;
 
   var $list = $('#fileList'), $q = $('#q');
   var params = new URLSearchParams(location.search);
@@ -205,6 +205,10 @@ $(function () {
   }
 
   $('.js-post-new').on('click', function () { if (CA.requireAdmin()) openPost(null); });
+  $('.js-lesson-new').on('click', function (e) {
+    e.preventDefault();
+    if (CA.requireAdmin()) location.href = 'lesson.html?write=1&cohort=' + encodeURIComponent(cohort) + (cat !== 'all' ? '&cat=' + cat : '');
+  });
   $('.js-blog-new').on('click', function (e) {
     e.preventDefault();
     if (CA.requireAdmin()) location.href = 'post.html?write=1' + (cat !== 'all' ? '&cat=' + cat : '');
@@ -261,7 +265,7 @@ $(function () {
 
   /* ---------- 시작 ---------- */
   renderCohorts(); render();
-  if (!isClass && params.get('write')) { location.replace('post.html?write=1'); return; }
+  if (params.get('write')) { location.replace(isClass ? 'lesson.html?write=1&cohort=' + encodeURIComponent(cohort) : 'post.html?write=1'); return; }
   if (params.get('write')) {
     params.delete('write'); setUrl();
     if (CA.requireAdmin()) openPost(null);

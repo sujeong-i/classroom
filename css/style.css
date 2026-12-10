@@ -137,7 +137,6 @@ strong, b {
 .label {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   display: inline-flex;
@@ -267,7 +266,6 @@ strong, b {
 .link-more {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   display: inline-flex;
@@ -390,6 +388,18 @@ strong, b {
   color: #FFFFFF;
 }
 .tag--css {
+  background: #FF6B2C;
+  color: #1C1C1C;
+}
+.tag--web {
+  background: #3B5BFF;
+  color: #FFFFFF;
+}
+.tag--js {
+  background: #F7DF1E;
+  color: #1C1C1C;
+}
+.tag--practice {
   background: #FF6B2C;
   color: #1C1C1C;
 }
@@ -839,7 +849,6 @@ strong, b {
 .footer__grid dt {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   color: rgba(242, 237, 228, 0.68);
@@ -925,7 +934,6 @@ strong, b {
 .modal__file {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   color: #5E5A54;
@@ -1028,7 +1036,6 @@ html.is-intro .wordmark.is-staged {
   z-index: 960;
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   padding: 10px 16px;
@@ -1140,7 +1147,6 @@ html:not(.is-intro) .intro-skip {
 .hero__stats dt {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -1187,7 +1193,6 @@ html:not(.is-intro) .intro-skip {
   padding: 16px 32px 20px;
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   color: #5E5A54;
@@ -1312,6 +1317,18 @@ html:not(.is-intro) .intro-skip {
   --tile-c: #FF6B2C;
   --tile-fg: #1C1C1C;
 }
+.tile--web {
+  --tile-c: #3B5BFF;
+  --tile-fg: #FFFFFF;
+}
+.tile--js {
+  --tile-c: #F7DF1E;
+  --tile-fg: #1C1C1C;
+}
+.tile--practice {
+  --tile-c: #FF6B2C;
+  --tile-fg: #1C1C1C;
+}
 .tile--design {
   --tile-c: #F25C9C;
   --tile-fg: #1C1C1C;
@@ -1345,7 +1362,6 @@ html:not(.is-intro) .intro-skip {
 .tile__en {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   display: flex;
@@ -1503,7 +1519,6 @@ a:hover .thumb code, a:hover .thumb img {
   z-index: 1;
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 10px;
@@ -1597,12 +1612,11 @@ a:hover .thumb code, a:hover .thumb img {
   }
 }
 .rrow__cat {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  /* letter-spacing: 0.2em; */
   text-transform: uppercase;
   line-height: 1.4;
-  /* font-size: 11px; */
+  font-size: 14px;
   color: #5E5A54;
 }
 @media (max-width: 1024px) {
@@ -1684,7 +1698,6 @@ a:hover .thumb code, a:hover .thumb img {
   gap: 10px;
   font-size: 13px;
   font-weight: 600;
-  /* letter-spacing: 0.2em; */
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -1757,7 +1770,6 @@ a:hover .thumb code, a:hover .thumb img {
 .filter-bar__label {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/ 
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -1811,14 +1823,13 @@ a:hover .thumb code, a:hover .thumb img {
 }
 .flist__head {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 280px 110px 260px;
+  grid-template-columns: 56px minmax(0, 1fr) 260px 110px 150px;
   gap: 24px;
   align-items: center;
   padding: 14px 8px;
   border-top: 1px solid #D7D0C4;
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -1838,11 +1849,6 @@ a:hover .thumb code, a:hover .thumb img {
 
 .frow {
   position: relative;
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 280px 110px 260px;
-  gap: 24px;
-  align-items: center;
-  padding: 32px 8px;
   border-bottom: 1px solid #D7D0C4;
   isolation: isolate;
   animation: gIn 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) both;
@@ -1863,13 +1869,20 @@ a:hover .thumb code, a:hover .thumb img {
 .frow:target {
   box-shadow: inset 4px 0 0 #C6F432;
 }
+.frow__link {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 260px 110px 150px;
+  gap: 24px;
+  align-items: center;
+  padding: 32px 8px;
+}
 @media (max-width: 1024px) {
-  .frow {
+  .frow__link {
     grid-template-columns: 40px minmax(0, 1fr);
-    gap: 14px 16px;
+    gap: 12px 16px;
     padding: 28px 4px;
   }
-  .frow > :nth-child(n+3) {
+  .frow__link > :nth-child(n+3) {
     grid-column: 2;
   }
 }
@@ -1883,6 +1896,7 @@ a:hover .thumb code, a:hover .thumb img {
 .frow__tags {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
 }
 .frow__title {
   margin-top: 12px;
@@ -1891,12 +1905,20 @@ a:hover .thumb code, a:hover .thumb img {
   line-height: 1.25;
   letter-spacing: -0.035em;
 }
+.frow__link:hover .frow__title {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
 .frow__desc {
   margin-top: 8px;
   max-width: 720px;
   color: #5E5A54;
   font-size: 16px;
   line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .frow__file {
   display: flex;
@@ -1917,7 +1939,7 @@ a:hover .thumb code, a:hover .thumb img {
   font-variant-numeric: tabular-nums;
 }
 .frow__file::before {
-  content: "↓";
+  content: "⎘";
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -1940,24 +1962,47 @@ a:hover .thumb code, a:hover .thumb img {
   color: #5E5A54;
   font-variant-numeric: tabular-nums;
 }
-.frow__btns {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
+.frow__go {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.frow__go i {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #D7D0C4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  transition: all 0.3s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 @media (max-width: 1024px) {
-  .frow__btns {
-    justify-content: flex-start;
+  .frow__go {
+    justify-self: start;
   }
 }
-.frow__btns .admin-actions {
-  flex-basis: 100%;
-  justify-content: flex-end;
+.frow__link:hover .frow__go i {
+  background: #1C1C1C;
+  color: #F2EDE4;
+  border-color: #1C1C1C;
+  transform: translateX(4px);
+}
+.frow > .admin-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  z-index: 2;
 }
 @media (max-width: 1024px) {
-  .frow__btns .admin-actions {
-    justify-content: flex-start;
+  .frow > .admin-actions {
+    position: static;
+    padding: 0 4px 20px 60px;
   }
 }
 
@@ -1985,7 +2030,6 @@ a:hover .thumb code, a:hover .thumb img {
 .cohort__label {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -2174,7 +2218,6 @@ a:hover .thumb code, a:hover .thumb img {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 10px;
@@ -2341,7 +2384,6 @@ a:hover .thumb code, a:hover .thumb img {
 .field > span {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -2701,7 +2743,6 @@ a:hover .thumb code, a:hover .thumb img {
 .post__ext span {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -2778,7 +2819,6 @@ a:hover .thumb code, a:hover .thumb img {
 .post__navitem span {
   font-size: 13px;
   font-weight: 600;
-  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -2966,6 +3006,27 @@ a:hover .thumb code, a:hover .thumb img {
 .editor__usage.is-warn {
   color: #B33500;
   font-weight: 600;
+}
+
+button.post__ext {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.editor__classrow {
+  margin-top: 20px;
+  max-width: 520px;
+}
+
+.editor__preview {
+  margin-top: 20px;
+}
+
+.page-post .lockbox {
+  border-top: 0;
 }
 
 .page-att {

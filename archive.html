@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body class="page-sub" data-board="class">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -27,7 +27,7 @@
       <nav class="gnb" id="gnb" aria-label="주 메뉴">
         <ul class="gnb__list">
           <li class="gnb__item"><a href="archive.html" class="gnb__link" aria-current="page">수업자료</a>
-            <ul class="gnb__sub"><li><a href="archive.html?cat=html">HTML 예제</a></li><li><a href="archive.html?cat=css">CSS 예제</a></li></ul></li>
+            <ul class="gnb__sub"><li><a href="archive.html?cat=web">HTML/CSS</a></li><li><a href="archive.html?cat=js">JavaScript/jQuery</a></li><li><a href="archive.html?cat=practice">실습예제</a></li></ul></li>
           <li class="gnb__item"><a href="library.html" class="gnb__link">오픈 자료</a>
             <ul class="gnb__sub"><li><a href="library.html?cat=design">디자인</a></li><li><a href="library.html?cat=coding">코딩</a></li><li><a href="library.html?cat=trend">트렌드 소식</a></li></ul></li>
           <li class="gnb__item"><a href="index.html#reference" class="gnb__link">레퍼런스</a>
@@ -57,9 +57,9 @@
             <span class="l1">Class Files</span>
             <span class="l2">기수별 수업자료</span>
           </h1>
-          <button type="button" class="write-btn admin-only js-post-new">+ 자료 올리기</button>
+          <a href="lesson.html?write=1" class="write-btn admin-only js-lesson-new">+ 자료 올리기</a>
         </div>
-        <p class="page-hero__desc">내 기수를 고르고 강사에게 받은 기수 비밀번호를 입력하면, 그 기수 수업에서 쓴 예제를 내려받을 수 있어요.</p>
+        <p class="page-hero__desc">내 기수를 고르고 기수 비밀번호를 입력하세요. 자료를 누르면 수업 내용과 예제 파일 다운로드가 있는 글이 열려요.</p>
         <div class="cohort" role="group" aria-labelledby="cohortLabel">
           <span class="cohort__label" id="cohortLabel">기수 선택</span>
           <div class="cohort__list" id="cohortList"></div>
@@ -75,8 +75,9 @@
           <span class="filter-bar__label" id="catLabel">분류</span>
           <div class="tabs" role="tablist" aria-labelledby="catLabel" id="catTabs">
             <button type="button" role="tab" class="tab is-active" aria-selected="true" aria-controls="fileList" data-cat="all">전체<span class="count"></span></button>
-            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="fileList" data-cat="html">HTML<span class="count"></span></button>
-            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="fileList" data-cat="css">CSS<span class="count"></span></button>
+            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="fileList" data-cat="web">HTML/CSS<span class="count"></span></button>
+            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="fileList" data-cat="js">JavaScript/jQuery<span class="count"></span></button>
+            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="fileList" data-cat="practice">실습예제<span class="count"></span></button>
           </div>
         </div>
         <div class="filter-bar__search">
@@ -89,7 +90,7 @@
 
     <section class="archive" aria-label="자료 목록">
       <div class="container">
-        <div class="flist__head" aria-hidden="true"><span>No</span><span>자료</span><span>첨부파일</span><span>수업일</span><span style="text-align:right">미리보기 · 다운로드</span></div>
+        <div class="flist__head" aria-hidden="true"><span>No</span><span>자료</span><span>첨부파일</span><span>수업일</span><span></span></div>
         <ul class="flist" id="fileList"></ul>
       </div>
     </section>
@@ -129,42 +130,6 @@
     </div>
   </div>
 
-  <!-- ============ 자료 올리기 · 수정 ============ -->
-  <div class="modal" id="postModal" role="dialog" aria-modal="true" aria-labelledby="postModalTitle" hidden>
-    <div class="modal__dim js-modal-close"></div>
-    <div class="modal__box modal__box--wide">
-      <button type="button" class="modal__close js-modal-close" aria-label="닫기">×</button>
-      <p class="modal__file">Class Files</p>
-      <h2 class="modal__title" id="postModalTitle">자료 <strong>올리기</strong></h2>
-      <form class="form" id="postForm" novalidate>
-        <input type="hidden" name="id">
-        <div class="field__row">
-          <label class="field"><span>기수</span><select name="cohort"></select></label>
-          <label class="field"><span>수업일</span><input type="date" name="cdate" required></label>
-        </div>
-        <div class="field__row">
-          <div class="field"><span>분류 (여러 개 선택 가능)</span>
-            <div class="seg">
-              <input type="checkbox" name="cats" id="pc1" value="html" checked><label for="pc1">HTML</label>
-              <input type="checkbox" name="cats" id="pc2" value="css"><label for="pc2">CSS</label>
-            </div>
-          </div>
-        </div>
-        <label class="field"><span>제목</span><input type="text" name="title" required maxlength="60" placeholder="예: Flexbox 정렬 예제"></label>
-        <label class="field"><span>설명</span><textarea name="desc" maxlength="300" placeholder="무엇을 배우는 자료인지 한두 문장으로"></textarea></label>
-        <label class="field"><span>첨부파일 (선택)</span><input type="file" name="file"><small class="field__hint" id="fileHint">zip · html · css · pdf · 이미지. 1차 버전은 브라우저에 저장되어 3MB까지 올릴 수 있어요.</small></label>
-        <div class="field__row">
-          <label class="field"><span>썸네일 이미지 (선택)</span><input type="file" name="thumb" accept="image/*"></label>
-          <label class="field"><span>썸네일 문구 (이미지 없을 때)</span><input type="text" name="glyph" maxlength="12" placeholder="예: <h1>"></label>
-        </div>
-        <label class="field"><span>미리보기 주소 (선택)</span><input type="text" name="preview" placeholder="files/ex04/04_예제.html 또는 https://"></label>
-        <label class="field"><span>관련 링크 (선택)</span><input type="url" name="url" placeholder="https://"></label>
-        <p class="modal__msg" id="postMsg" role="alert"></p>
-        <div class="form__btns"><button type="button" class="btn btn--line js-modal-close">취소</button><button type="submit" class="btn btn--ink" id="postSubmit">저장</button></div>
-      </form>
-    </div>
-  </div>
-
   <!-- ============ 기수 추가 ============ -->
   <div class="modal" id="cohortModal" role="dialog" aria-modal="true" aria-labelledby="cohortTitle" hidden>
     <div class="modal__dim js-modal-close"></div>
@@ -189,8 +154,8 @@
   <p class="admin-badge admin-only">관리자 모드 <button type="button" class="js-admin">로그아웃</button></p>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-  <script src="js/data.js?v=9"></script>
-  <script src="js/common.js?v=9"></script>
-  <script src="js/board.js?v=9"></script>
+  <script src="js/data.js?v=10"></script>
+  <script src="js/common.js?v=10"></script>
+  <script src="js/board.js?v=10"></script>
 </body>
 </html>

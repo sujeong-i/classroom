@@ -28,6 +28,9 @@ $c-coding:  $c-html;   // 포커스 링 등 공통 강조
 $subjects: (
   html:    (bg: $c-html, fg: #FFFFFF),
   css:     (bg: $c-css,  fg: $c-ink),
+  web:      (bg: $c-html,  fg: #FFFFFF),
+  js:       (bg: #F7DF1E,  fg: $c-ink),
+  practice: (bg: $c-css,   fg: $c-ink),
   design:  (bg: #F25C9C,  fg: $c-ink),
   coding:  (bg: #12B886,  fg: $c-ink),
   trend:   (bg: #FFC53D,  fg: $c-ink),
@@ -73,5 +76,5 @@ $bp: (
 
 // 자간 넓은 대문자 라벨 (weisslameraner)
 @mixin label {
-  font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; line-height: 1.4;
+  font-size: 13px; font-weight: 600; text-transform: uppercase; line-height: 1.4;
 }

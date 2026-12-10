@@ -8,12 +8,15 @@
   var CA = window.CA = {};
   CA.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   CA.CAT = {
-    html: { name: 'HTML', bg: '#3B5BFF', fg: '#FFFFFF', glyph: '<html>' },
-    css:  { name: 'CSS',  bg: '#FF6B2C', fg: '#1C1C1C', glyph: '{ css }' },
+    web:      { name: 'HTML/CSS', bg: '#3B5BFF', fg: '#FFFFFF', glyph: '</>' },
+    js:       { name: 'JavaScript/jQuery', bg: '#F7DF1E', fg: '#1C1C1C', glyph: 'JS' },
+    practice: { name: '실습예제', bg: '#FF6B2C', fg: '#1C1C1C', glyph: 'LAB' },
     design: { name: '디자인', bg: '#F25C9C', fg: '#1C1C1C', glyph: 'Aa' },
     coding: { name: '코딩',   bg: '#12B886', fg: '#1C1C1C', glyph: '</>' },
     trend:  { name: '트렌드', bg: '#FFC53D', fg: '#1C1C1C', glyph: 'NEW' }
   };
+  CA.CLASS_CATS = ['web', 'js', 'practice'];
+  CA.OPEN_CATS = ['design', 'coding', 'trend'];
   CA.esc = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
   CA.pad = function (n) { return (n < 10 ? '0' : '') + n; };
   CA.today = function () { var d = new Date(); return d.getFullYear() + '-' + CA.pad(d.getMonth() + 1) + '-' + CA.pad(d.getDate()); };
@@ -90,7 +93,14 @@
   /* 수업자료 (기수별) · 오픈 자료 (전체 공개) */
   CA.posts = function () {
     var first = CA.cohorts()[0].id;
-    return $.map(CA.load('ca2_posts', window.SITE_DATA.posts), function (p) { p.cohort = p.cohort || first; return p; });
+    return $.map(CA.load('ca2_posts', window.SITE_DATA.posts), function (p) {
+      p.cohort = p.cohort || first;
+      // 예전 분류(html · css) → HTML/CSS
+      var c = $.map(p.cats || [], function (x) { return x === 'html' || x === 'css' ? 'web' : x; });
+      p.cats = $.grep(c, function (x, i) { return CA.CAT[x] && $.inArray(x, c) === i; });
+      if (!p.cats.length) p.cats = ['web'];
+      return p;
+    });
   };
   CA.openPosts = function () { return CA.load('ca2_open', window.SITE_DATA.open); };
   CA.refs = function () { return CA.load('ca2_refs', window.SITE_DATA.refs); };
@@ -104,7 +114,7 @@
     return m ? $('<textarea>').html(m[1]).val() : '';
   };
   CA.thumbHtml = function (p) {
-    var c = CA.CAT[(p.cats || ['html'])[0]] || CA.CAT.html, cover = CA.coverOf(p);
+    var c = CA.CAT[(p.cats || ['web'])[0]] || CA.CAT.web, cover = CA.coverOf(p);
     return '<div class="thumb" style="--c:' + c.bg + ';--fg:' + c.fg + '">' +
       (cover
         ? '<img src="' + CA.esc(cover) + '" alt="" loading="lazy" decoding="async">'
@@ -118,29 +128,25 @@
 
   /* ---------- 자료 리스트 한 줄 (수업자료실 · 오픈 자료실 공용) ---------- */
   CA.host = function (u) { return CA.safeUrl(u).replace(/^https?:\/\//, '').split('/')[0]; };
+  CA.lessonUrl = function (id) { return 'lesson.html?id=' + encodeURIComponent(id); };
   CA.rowHtml = function (p, i) {
-    var hasFile = !!p.fileUrl, link = CA.safeUrl(p.url),
-        canPreview = !!p.preview || /\.html?$/i.test(p.fileName || '') && /^data:/.test(p.fileUrl || ''),
-        id = CA.esc(p.id), info;
-    if (hasFile) info = '<p class="frow__file"><b title="' + CA.esc(p.fileName) + '">' + CA.esc(p.fileName) + '</b><span>' + CA.fmtSize(p.fileSize) + '</span></p>';
-    else if (link) info = '<p class="frow__file is-link"><b>' + CA.esc(CA.host(link)) + '</b><span>링크</span></p>';
+    var id = CA.esc(p.id), info;
+    if (p.fileUrl) info = '<p class="frow__file"><b title="' + CA.esc(p.fileName) + '">' + CA.esc(p.fileName) + '</b><span>' + CA.fmtSize(p.fileSize) + '</span></p>';
     else info = '<p class="frow__file is-none">첨부 없음</p>';
     return '<li class="frow" id="' + id + '">' +
-      '<span class="frow__no">' + CA.pad(i + 1) + '</span>' +
-      '<div class="frow__main">' +
-        '<div class="frow__tags">' + CA.tagsHtml(p) + '</div>' +
-        '<h2 class="frow__title">' + CA.esc(p.title) + '</h2>' +
-        (p.desc ? '<p class="frow__desc">' + CA.esc(p.desc) + '</p>' : '') +
-      '</div>' + info +
-      '<time class="frow__date" datetime="' + CA.esc(p.date) + '">' + (p.cohort ? '<span class="frow__dlabel">수업일</span>' : '') + CA.fmtDate(p.date) + '</time>' +
-      '<div class="frow__btns">' +
-        (canPreview ? '<button type="button" class="btn btn--line btn--sm js-preview" data-id="' + id + '">미리보기 <span class="arr" aria-hidden="true">↗</span></button>' : '') +
-        (link ? '<a class="btn ' + (hasFile ? 'btn--line' : 'btn--ink') + ' btn--sm" href="' + CA.esc(link) + '" target="_blank" rel="noopener noreferrer">바로가기 <span class="arr" aria-hidden="true">↗</span><span class="sr-only">(새 창)</span></a>' : '') +
-        (hasFile ? '<a class="btn btn--ink btn--sm" href="' + CA.esc(p.fileUrl) + '" download="' + CA.esc(p.fileName) + '">다운로드 <span class="arr" aria-hidden="true">↓</span></a>' : '') +
-        '<div class="admin-actions admin-only">' +
-          '<button type="button" class="abtn js-post-edit" data-id="' + id + '">수정</button>' +
-          '<button type="button" class="abtn abtn--del js-post-del" data-id="' + id + '">삭제</button>' +
-        '</div>' +
+      '<a class="frow__link" href="' + CA.lessonUrl(p.id) + '">' +
+        '<span class="frow__no">' + CA.pad(i + 1) + '</span>' +
+        '<div class="frow__main">' +
+          '<div class="frow__tags">' + CA.tagsHtml(p) + '</div>' +
+          '<h2 class="frow__title">' + CA.esc(p.title) + '</h2>' +
+          (p.desc ? '<p class="frow__desc">' + CA.esc(p.desc) + '</p>' : '') +
+        '</div>' + info +
+        '<time class="frow__date" datetime="' + CA.esc(p.date) + '"><span class="frow__dlabel">수업일</span>' + CA.fmtDate(p.date) + '</time>' +
+        '<span class="frow__go">자세히 보기 <i aria-hidden="true">→</i></span>' +
+      '</a>' +
+      '<div class="admin-actions admin-only">' +
+        '<a class="abtn" href="' + CA.lessonUrl(p.id) + '&amp;edit=1">수정</a>' +
+        '<button type="button" class="abtn abtn--del js-post-del" data-id="' + id + '">삭제</button>' +
       '</div>' +
     '</li>';
   };
