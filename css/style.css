@@ -1,6 +1,8 @@
 @charset "UTF-8";
 *, *::before, *::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
@@ -135,7 +137,7 @@ strong, b {
 .label {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   display: inline-flex;
@@ -265,7 +267,7 @@ strong, b {
 .link-more {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   display: inline-flex;
@@ -837,7 +839,7 @@ strong, b {
 .footer__grid dt {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   color: rgba(242, 237, 228, 0.68);
@@ -923,7 +925,7 @@ strong, b {
 .modal__file {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   color: #5E5A54;
@@ -1026,7 +1028,7 @@ html.is-intro .wordmark.is-staged {
   z-index: 960;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   padding: 10px 16px;
@@ -1138,7 +1140,7 @@ html:not(.is-intro) .intro-skip {
 .hero__stats dt {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -1185,7 +1187,7 @@ html:not(.is-intro) .intro-skip {
   padding: 16px 32px 20px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   color: #5E5A54;
@@ -1343,7 +1345,7 @@ html:not(.is-intro) .intro-skip {
 .tile__en {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   display: flex;
@@ -1501,7 +1503,7 @@ a:hover .thumb code, a:hover .thumb img {
   z-index: 1;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 10px;
@@ -1595,12 +1597,12 @@ a:hover .thumb code, a:hover .thumb img {
   }
 }
 .rrow__cat {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /* letter-spacing: 0.2em; */
   text-transform: uppercase;
   line-height: 1.4;
-  font-size: 11px;
+  /* font-size: 11px; */
   color: #5E5A54;
 }
 @media (max-width: 1024px) {
@@ -1682,7 +1684,7 @@ a:hover .thumb code, a:hover .thumb img {
   gap: 10px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /* letter-spacing: 0.2em; */
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -1755,7 +1757,7 @@ a:hover .thumb code, a:hover .thumb img {
 .filter-bar__label {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/ 
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -1816,7 +1818,7 @@ a:hover .thumb code, a:hover .thumb img {
   border-top: 1px solid #D7D0C4;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -1983,7 +1985,7 @@ a:hover .thumb code, a:hover .thumb img {
 .cohort__label {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -2172,7 +2174,7 @@ a:hover .thumb code, a:hover .thumb img {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 10px;
@@ -2339,7 +2341,7 @@ a:hover .thumb code, a:hover .thumb img {
 .field > span {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -2699,7 +2701,7 @@ a:hover .thumb code, a:hover .thumb img {
 .post__ext span {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
@@ -2776,7 +2778,7 @@ a:hover .thumb code, a:hover .thumb img {
 .post__navitem span {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  /*letter-spacing: 0.2em;*/
   text-transform: uppercase;
   line-height: 1.4;
   font-size: 11px;
