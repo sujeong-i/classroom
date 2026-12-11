@@ -195,3 +195,8 @@ button.post__ext { width: 100%; text-align: left; font: inherit; color: inherit;
   @include bp(lg) { grid-template-columns: 1fr; }
   textarea { min-height: 220px; background: #1C1C1C !important; color: #F2EDE4 !important; border-color: #1C1C1C !important; line-height: 1.6; tab-size: 2; white-space: pre; }
 }
+
+// 연습문제 상세(problem.html)만 본문 폭 1600px — 헤더 · 푸터는 사이트 공통 폭 유지
+.page-post[data-kind='drill'] main .container,
+.page-post[data-kind='drill'] .post__wrap,
+.page-post[data-kind='drill'] .editor__wrap { max-width: $container-wide + $gutter * 2; }

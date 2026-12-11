@@ -3318,6 +3318,12 @@ button.post__ext {
   white-space: pre;
 }
 
+.page-post[data-kind=drill] main .container,
+.page-post[data-kind=drill] .post__wrap,
+.page-post[data-kind=drill] .editor__wrap {
+  max-width: 1664px;
+}
+
 .page-att {
   background: #FFFFFF;
 }
