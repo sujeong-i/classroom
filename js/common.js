@@ -17,6 +17,7 @@
   };
   CA.CLASS_CATS = ['web', 'js', 'practice'];
   CA.OPEN_CATS = ['design', 'coding', 'trend'];
+  CA.DRILL_CATS = ['web', 'js'];
   CA.esc = function (s) { return $('<div>').text(s == null ? '' : s).html(); };
   CA.pad = function (n) { return (n < 10 ? '0' : '') + n; };
   CA.today = function () { var d = new Date(); return d.getFullYear() + '-' + CA.pad(d.getMonth() + 1) + '-' + CA.pad(d.getDate()); };
@@ -103,6 +104,9 @@
     });
   };
   CA.openPosts = function () { return CA.load('ca2_open', window.SITE_DATA.open); };
+  /* 연습문제 (기수 구분 없음) */
+  CA.drills = function () { return CA.load('ca2_drill', window.SITE_DATA.drills || []); };
+  CA.problemUrl = function (id) { return 'problem.html?id=' + encodeURIComponent(id); };
   CA.refs = function () { return CA.load('ca2_refs', window.SITE_DATA.refs); };
   CA.hasCat = function (p, c) { return c === 'all' || $.inArray(c, p.cats || []) > -1; };
 
@@ -129,23 +133,25 @@
   /* ---------- 자료 리스트 한 줄 (수업자료실 · 오픈 자료실 공용) ---------- */
   CA.host = function (u) { return CA.safeUrl(u).replace(/^https?:\/\//, '').split('/')[0]; };
   CA.lessonUrl = function (id) { return 'lesson.html?id=' + encodeURIComponent(id); };
-  CA.rowHtml = function (p, i) {
-    var id = CA.esc(p.id), info;
+  // o: { url: 상세 주소 함수, dlabel: 날짜 이름, none: 첨부 없을 때 문구 }
+  CA.rowHtml = function (p, i, o) {
+    o = o && o.url ? o : { url: CA.lessonUrl, dlabel: '수업일', none: '첨부 없음' };
+    var id = CA.esc(p.id), info, href = o.url(p.id);
     if (p.fileUrl) info = '<p class="frow__file"><b title="' + CA.esc(p.fileName) + '">' + CA.esc(p.fileName) + '</b><span>' + CA.fmtSize(p.fileSize) + '</span></p>';
-    else info = '<p class="frow__file is-none">첨부 없음</p>';
+    else info = '<p class="frow__file is-none">' + o.none + '</p>';
     return '<li class="frow" id="' + id + '">' +
-      '<a class="frow__link" href="' + CA.lessonUrl(p.id) + '">' +
+      '<a class="frow__link" href="' + href + '">' +
         '<span class="frow__no">' + CA.pad(i + 1) + '</span>' +
         '<div class="frow__main">' +
           '<div class="frow__tags">' + CA.tagsHtml(p) + '</div>' +
           '<h2 class="frow__title">' + CA.esc(p.title) + '</h2>' +
           (p.desc ? '<p class="frow__desc">' + CA.esc(p.desc) + '</p>' : '') +
         '</div>' + info +
-        '<time class="frow__date" datetime="' + CA.esc(p.date) + '"><span class="frow__dlabel">수업일</span>' + CA.fmtDate(p.date) + '</time>' +
+        '<time class="frow__date" datetime="' + CA.esc(p.date) + '"><span class="frow__dlabel">' + o.dlabel + '</span>' + CA.fmtDate(p.date) + '</time>' +
         '<span class="frow__go">자세히 보기 <i aria-hidden="true">→</i></span>' +
       '</a>' +
       '<div class="admin-actions admin-only">' +
-        '<a class="abtn" href="' + CA.lessonUrl(p.id) + '&amp;edit=1">수정</a>' +
+        '<a class="abtn" href="' + href + '&amp;edit=1">수정</a>' +
         '<button type="button" class="abtn abtn--del js-post-del" data-id="' + id + '">삭제</button>' +
       '</div>' +
     '</li>';

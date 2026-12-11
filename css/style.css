@@ -620,7 +620,7 @@ strong, b {
   display: flex;
   align-items: center;
   height: 80px;
-  padding: 0 16px;
+  padding: 0 40px;
   font-size: 15px;
   font-weight: 500;
 }
@@ -641,16 +641,16 @@ strong, b {
   transform-origin: left;
 }
 .gnb__sub {
+  width: 100%;
   position: absolute;
   top: 100%;
-  left: 16px;
-  z-index: 3;
-  min-width: 150px;
-  padding-top: 22px;
+  left: 0;
+  z-index: 3; /*  min-width: 150px; */ /* padding-top: 22px; */
   opacity: 0;
   visibility: hidden;
   transform: translateY(-6px);
   transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1), visibility 0.25s;
+  text-align: center;
 }
 .is-mega .gnb__sub {
   opacity: 1;
@@ -3027,6 +3027,108 @@ button.post__ext {
 
 .page-post .lockbox {
   border-top: 0;
+}
+
+.answer {
+  margin-top: 48px;
+  border: 1px solid #1C1C1C;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.answer__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  background: #FFFFFF;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.answer__toggle b {
+  font-size: 17px;
+  font-weight: 800;
+}
+.answer__toggle i {
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #C6F432;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 22px;
+  font-weight: 700;
+}
+.answer__toggle:hover {
+  background: #FAF7F1;
+}
+@media (max-width: 768px) {
+  .answer__toggle {
+    flex-wrap: wrap;
+  }
+  .answer__toggle .answer__q {
+    flex-basis: 100%;
+  }
+}
+
+.answer__q {
+  font-size: 14px;
+  color: #5E5A54;
+}
+
+.answer__body {
+  padding: 0 24px 24px;
+  border-top: 1px solid #D7D0C4;
+}
+.answer__body[hidden] {
+  display: none;
+}
+.answer__body .post__ext {
+  margin-top: 16px;
+}
+
+.answer__text {
+  margin-top: 20px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: #1C1C1C;
+  color: #F2EDE4;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.editor__answer {
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px dashed #1C1C1C;
+  border-radius: 20px;
+  display: grid;
+  gap: 18px;
+}
+.editor__answer textarea {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 14px;
+}
+
+.editor__answer-h {
+  font-size: 18px;
+  font-weight: 800;
+}
+.editor__answer-h small {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5E5A54;
 }
 
 .page-att {

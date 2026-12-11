@@ -42,14 +42,15 @@
   &__list { display: flex; gap: 4px; }
   &__item { position: relative; }
   &__link {
-    position: relative; display: flex; align-items: center; height: $header-h; padding: 0 16px;
+    position: relative; display: flex; align-items: center; height: $header-h; padding: 0 40px;
     font-size: 15px; font-weight: 500;
     &::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 24px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .4s $ease; }
     &:hover::after, .gnb__item:focus-within > &::after, &[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
   }
   &__sub {
-    position: absolute; top: 100%; left: 16px; z-index: 3; min-width: 150px; padding-top: 22px;
+    width: 100%; position: absolute; top: 100%; left: 0; z-index: 3;/*  min-width: 150px; */ /* padding-top: 22px; */
     opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .25s, transform .35s $ease, visibility .25s;
+    text-align: center; 
     .is-mega & { opacity: 1; visibility: visible; transform: none; }
     li + li { margin-top: 10px; }
     a { font-size: 14px; color: $c-ink-2; white-space: nowrap; &:hover { color: $c-ink; } }

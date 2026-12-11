@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연습문제 — CLASS ARCHIVE</title>
+  <meta name="description" content="수업 후 혼자 풀어 보는 HTML · CSS · JavaScript 연습문제와 정답">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=11">
+</head>
+<body class="page-sub" data-board="drill">
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <div class="grain-layer" aria-hidden="true"></div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="header" id="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo" aria-label="CLASS ARCHIVE 홈">
+        <span class="logo__mark" aria-hidden="true"></span>
+        <span class="logo__text"><strong>CLASS<br>ARCHIVE</strong><span>학습 자료실</span></span>
+      </a>
+
+      <nav class="gnb" id="gnb" aria-label="주 메뉴">
+        <ul class="gnb__list">
+          <li class="gnb__item"><a href="archive.html" class="gnb__link">수업자료</a>
+            <ul class="gnb__sub"><li><a href="archive.html?cat=web">HTML/CSS</a></li><li><a href="archive.html?cat=js">JavaScript/jQuery</a></li><li><a href="archive.html?cat=practice">실습예제</a></li></ul></li>
+          <li class="gnb__item"><a href="exercise.html" class="gnb__link" aria-current="page">연습문제</a>
+            <ul class="gnb__sub"><li><a href="exercise.html?cat=web">HTML/CSS</a></li><li><a href="exercise.html?cat=js">JavaScript/jQuery</a></li></ul></li>
+          <li class="gnb__item"><a href="library.html" class="gnb__link">오픈 자료</a>
+            <ul class="gnb__sub"><li><a href="library.html?cat=design">디자인</a></li><li><a href="library.html?cat=coding">코딩</a></li><li><a href="library.html?cat=trend">트렌드 소식</a></li></ul></li>
+          <li class="gnb__item"><a href="index.html#reference" class="gnb__link">레퍼런스</a>
+            <ul class="gnb__sub"><li><a href="index.html#reference">참고 사이트</a></li><li><a href="index.html#reference">폰트 · 리소스</a></li></ul></li>
+        </ul>
+      </nav>
+
+      <div class="header__util">
+        <button type="button" class="admin-btn js-admin" aria-label="관리자 로그인">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="txt">관리자</span>
+        </button>
+        <a href="archive.html" class="btn btn--ink btn--sm header__cta">수업자료</a>
+        <button type="button" class="icon-btn menu-btn js-menu-toggle" aria-label="전체 메뉴 열기" aria-controls="gnb" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <ol class="page-hero__crumb" aria-label="현재 위치">
+          <li><a href="index.html">Home</a></li>
+          <li aria-current="page">연습문제</li>
+        </ol>
+        <div class="page-hero__row">
+          <h1 class="page-hero__title" data-split>
+            <span class="l1">Practice</span>
+            <span class="l2">혼자 풀어 보는 연습문제</span>
+          </h1>
+          <a href="problem.html?write=1" class="write-btn admin-only js-drill-new">+ 문제 올리기</a>
+        </div>
+        <p class="page-hero__desc">수업 시간에 함께 만든 <b>실습예제</b>와 달리, 수업이 끝난 뒤 혼자 풀어 보는 문제예요. 먼저 스스로 풀고, 막히면 [정답 보기]로 확인하세요.</p>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="container filter-bar__inner">
+        <div class="filter-bar__group">
+          <span class="filter-bar__label" id="catLabel">분류</span>
+          <div class="tabs" role="tablist" aria-labelledby="catLabel" id="catTabs">
+            <button type="button" role="tab" class="tab is-active" aria-selected="true" aria-controls="fileList" data-cat="all">전체<span class="count"></span></button>
+            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="fileList" data-cat="web">HTML/CSS<span class="count"></span></button>
+            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="fileList" data-cat="js">JavaScript/jQuery<span class="count"></span></button>
+          </div>
+        </div>
+        <div class="filter-bar__search">
+          <label for="q" class="sr-only">문제 검색</label>
+          <input type="search" id="q" placeholder="제목 · 설명 검색" autocomplete="off">
+        </div>
+        <p class="filter-bar__count" aria-live="polite"><strong id="fileCount">0</strong> 개의 문제</p>
+      </div>
+    </div>
+
+    <section class="archive" aria-label="문제 목록">
+      <div class="container">
+        <div class="flist__head" aria-hidden="true"><span>No</span><span>문제</span><span>문제 파일</span><span>등록일</span><span></span></div>
+        <ul class="flist" id="fileList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer is-dark">
+    <div class="container">
+      <p class="footer__cta">See you<br><strong>in class.</strong><span class="cur" aria-hidden="true"></span></p>
+      <dl class="footer__grid">
+        <div><dt>Course</dt><dd>웹디자인 &amp; 퍼블리싱 실무 과정</dd></div>
+        <div><dt>Class</dt><dd><a href="archive.html">수업자료 (기수별)</a> · <a href="exercise.html">연습문제</a></dd></div>
+        <div><dt>Open</dt><dd><a href="library.html">오픈 자료</a> · <a href="index.html#reference">레퍼런스</a></dd></div>
+        <div><dt>Contact</dt><dd><a href="#">강사에게 메일 보내기</a></dd></div>
+      </dl>
+      <div class="footer__bottom">
+        <p>© 2026 CLASS ARCHIVE. 수업 자료의 외부 공유를 금지합니다. 이미지 출처: Unsplash</p>
+        <div class="footer__links"><a href="#header">맨 위로 ↑</a><a href="#" class="js-admin">관리자</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ 관리자 로그인 ============ -->
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+    <div class="modal__dim js-modal-close"></div>
+    <div class="modal__box">
+      <button type="button" class="modal__close js-modal-close" aria-label="닫기">×</button>
+      <p class="modal__file">Admin</p>
+      <h2 class="modal__title" id="loginTitle">관리자 <strong>로그인</strong></h2>
+      <p class="modal__desc">로그인하면 글쓰기 · 수정 · 삭제 버튼이 나타납니다.</p>
+      <form class="modal__form" id="loginForm" novalidate>
+        <label for="loginPw" class="sr-only">관리자 비밀번호</label>
+        <input type="password" id="loginPw" class="modal__input" placeholder="Password" autocomplete="current-password" required>
+        <p class="modal__msg" id="loginMsg" role="alert"></p>
+        <button type="submit" class="btn btn--ink btn--block">로그인</button>
+      </form>
+    </div>
+  </div>
+
+  <p class="admin-badge admin-only">관리자 모드 <button type="button" class="js-admin">로그아웃</button></p>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <script src="js/data.js?v=11"></script>
+  <script src="js/common.js?v=11"></script>
+  <script src="js/board.js?v=11"></script>
+</body>
+</html>

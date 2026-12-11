@@ -9,10 +9,12 @@ $(function () {
   'use strict';
 
   var CA = window.CA;
-  var isClass = $('body').data('board') === 'class';
-  var KEY = isClass ? 'ca2_posts' : 'ca2_open';
-  var getAll = isClass ? CA.posts : CA.openPosts;
-  var CATS = isClass ? CA.CLASS_CATS : CA.OPEN_CATS;
+  var KIND = $('body').data('board');            // class | open | drill
+  var isClass = KIND === 'class', isDrill = KIND === 'drill';
+  var KEY = isClass ? 'ca2_posts' : isDrill ? 'ca2_drill' : 'ca2_open';
+  var getAll = isClass ? CA.posts : isDrill ? CA.drills : CA.openPosts;
+  var CATS = isClass ? CA.CLASS_CATS : isDrill ? CA.DRILL_CATS : CA.OPEN_CATS;
+  var DRILL_ROW = { url: CA.problemUrl, dlabel: '등록일', none: '문제 파일 없음' };
 
   var $list = $('#fileList'), $q = $('#q');
   var params = new URLSearchParams(location.search);
@@ -153,8 +155,9 @@ $(function () {
     }
     var posts = sorted($.grep(getAll(), inScope)), q = $.trim($q.val()).toLowerCase();
     var items = $.grep(posts, function (p) { return CA.hasCat(p, cat) && matches(p, q); });
-    $list.html(items.length ? $.map(items, isClass ? CA.rowHtml : CA.cardHtml).join('') :
-      '<li class="' + (isClass ? 'flist__empty' : 'ggrid__empty') + '">' + (q ? '"' + CA.esc(q) + '" 검색 결과가 없어요.' : '아직 올라온 자료가 없어요.') + '</li>');
+    var render1 = isDrill ? function (p, i) { return CA.rowHtml(p, i, DRILL_ROW); } : isClass ? CA.rowHtml : CA.cardHtml;
+    $list.html(items.length ? $.map(items, render1).join('') :
+      '<li class="' + (isClass || isDrill ? 'flist__empty' : 'ggrid__empty') + '">' + (q ? '"' + CA.esc(q) + '" 검색 결과가 없어요.' : '아직 올라온 자료가 없어요.') + '</li>');
     $('#fileCount').text(items.length);
     $('#catTabs .tab').each(function () {
       var c = $(this).data('cat');
@@ -208,6 +211,10 @@ $(function () {
   $('.js-lesson-new').on('click', function (e) {
     e.preventDefault();
     if (CA.requireAdmin()) location.href = 'lesson.html?write=1&cohort=' + encodeURIComponent(cohort) + (cat !== 'all' ? '&cat=' + cat : '');
+  });
+  $('.js-drill-new').on('click', function (e) {
+    e.preventDefault();
+    if (CA.requireAdmin()) location.href = 'problem.html?write=1' + (cat !== 'all' ? '&cat=' + cat : '');
   });
   $('.js-blog-new').on('click', function (e) {
     e.preventDefault();
@@ -265,7 +272,7 @@ $(function () {
 
   /* ---------- 시작 ---------- */
   renderCohorts(); render();
-  if (params.get('write')) { location.replace(isClass ? 'lesson.html?write=1&cohort=' + encodeURIComponent(cohort) : 'post.html?write=1'); return; }
+  if (params.get('write')) { location.replace(isClass ? 'lesson.html?write=1&cohort=' + encodeURIComponent(cohort) : isDrill ? 'problem.html?write=1' : 'post.html?write=1'); return; }
   if (params.get('write')) {
     params.delete('write'); setUrl();
     if (CA.requireAdmin()) openPost(null);
