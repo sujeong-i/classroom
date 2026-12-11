@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body class="page-sub page-post" data-kind="drill">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -112,7 +112,12 @@
         </div>
         <div class="editor__answer">
           <p class="editor__answer-h">정답 <small>학생이 [정답 보기]를 눌러야 보여요</small></p>
-          <label class="field"><span>정답 · 풀이 설명 (코드를 붙여 넣어도 돼요)</span><textarea id="editorAnswer" rows="8" spellcheck="false"></textarea></label>
+          <div class="editor__codes">
+            <label class="field"><span>HTML</span><textarea id="editorAnswerHtml" class="code-field" rows="10" spellcheck="false" placeholder="&lt;div class=&quot;box&quot;&gt;…&lt;/div&gt;"></textarea></label>
+            <label class="field"><span>CSS</span><textarea id="editorAnswerCss" class="code-field" rows="10" spellcheck="false" placeholder=".box { … }"></textarea></label>
+            <label class="field"><span>JS · jQuery</span><textarea id="editorAnswerJs" class="code-field" rows="10" spellcheck="false" placeholder="$('.btn').on('click', …)"></textarea></label>
+          </div>
+          <p class="field__hint">비워 둔 칸은 정답 보기에서 탭이 나타나지 않아요. 세 칸을 합쳐 [▶ 결과] 화면을 만들어요. Tab 키는 들여쓰기(공백 2칸).</p>
           <label class="field"><span>정답 파일 (선택, 3MB까지)</span><input type="file" id="editorAnswerFile"><small class="field__hint" id="editorAnswerHint"></small></label>
         </div>
         <p class="modal__msg" id="editorMsg" role="alert"></p>
@@ -158,8 +163,9 @@
   <p class="admin-badge admin-only">관리자 모드 <button type="button" class="js-admin">로그아웃</button></p>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-  <script src="js/data.js?v=11"></script>
-  <script src="js/common.js?v=11"></script>
-  <script src="js/post.js?v=11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
+  <script src="js/data.js?v=12"></script>
+  <script src="js/common.js?v=12"></script>
+  <script src="js/post.js?v=12"></script>
 </body>
 </html>

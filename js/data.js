@@ -45,16 +45,19 @@ window.SITE_DATA = {
     }
   ],
 
-  // 연습문제 — 기수 구분 없이 함께 보는 문제. answer 는 [정답 보기]를 눌러야 보인다. (시작용 예시)
+  // 연습문제 — 기수 구분 없이 함께 보는 문제. answerHtml · answerCss · answerJs 는 [정답 보기]를 눌러야 보인다. (시작용 예시)
   drills: [
     { id: 'd-js-1', cats: ['js'], title: '버튼을 누르면 메뉴가 열리고 닫히게 만들기',
       desc: 'jQuery 의 click 과 toggleClass 로 햄버거 메뉴를 여닫아 보세요.', date: '2026-12-11',
       body: '<h2>문제</h2><p>아래 조건에 맞게 <b>메뉴 열기 버튼</b>을 만들어 보세요.</p><ol><li>버튼을 누르면 nav 에 is-open 클래스가 붙는다</li><li>한 번 더 누르면 is-open 이 빠진다</li><li>is-open 일 때만 메뉴가 보이도록 CSS 를 쓴다</li></ol><p>힌트: <b>toggleClass</b> 를 찾아보세요.</p>',
-      answer: '<button class="menu-btn">메뉴</button>\n<nav class="gnb">…</nav>\n\n/* CSS */\n.gnb { display: none; }\n.gnb.is-open { display: block; }\n\n// jQuery\n$(".menu-btn").on("click", function () {\n  $(".gnb").toggleClass("is-open");\n});' },
+      answerHtml: '<button class="menu-btn">메뉴</button>\n<nav class="gnb">\n  <a href="#">소개</a>\n  <a href="#">자료실</a>\n  <a href="#">문의</a>\n</nav>',
+      answerCss: '.gnb { display: none; margin-top: 12px; }\n.gnb.is-open { display: flex; gap: 16px; }\n.menu-btn { padding: 8px 16px; }',
+      answerJs: '$(".menu-btn").on("click", function () {\n  $(".gnb").toggleClass("is-open");\n});' },
     { id: 'd-web-1', cats: ['web'], title: '이미지 카드 3개를 한 줄로 나란히 놓기',
       desc: 'Flexbox 로 같은 너비의 카드 3개를 간격을 두고 배치해 보세요.', date: '2026-12-11',
       body: '<h2>문제</h2><p>실습예제에서 만든 카드를 3개로 늘려, 한 줄에 나란히 놓아 보세요.</p><ul><li>카드 사이 간격은 24px</li><li>세 카드의 너비는 모두 같게</li><li>화면이 좁아지면(768px 이하) 한 줄에 하나씩</li></ul>',
-      answer: '.cards { display: flex; gap: 24px; }\n.card { flex: 1; }\n\n@media (max-width: 768px) {\n  .cards { flex-direction: column; }\n}' }
+      answerHtml: '<div class="cards">\n  <div class="card">카드 1</div>\n  <div class="card">카드 2</div>\n  <div class="card">카드 3</div>\n</div>',
+      answerCss: '.cards { display: flex; gap: 24px; }\n.card { flex: 1; padding: 40px 20px; background: #eee; text-align: center; }\n\n@media (max-width: 768px) {\n  .cards { flex-direction: column; }\n}' }
   ],
 
   // 오픈 자료 — 시작용 예시 링크. 관리자 모드에서 고치거나 지우고 새로 올리면 된다.

@@ -93,3 +93,5 @@ index.html을 더블클릭해서 열어도 동작한다.
 - 문제 글: 문제 설명(글 + 사진) → 문제 파일 다운로드 → [정답 보기]를 눌러야 정답 코드 · 정답 파일이 펼쳐진다.
 - 관리자: [+ 문제 올리기] → 에디터 + 문제 파일 + 정답 · 풀이(코드) + 정답 파일. 저장 위치는 브라우저(localStorage 'ca2_drill').
 - 예시 문제 2개가 js/data.js 의 drills 에 들어 있다.
+- 정답 보기: HTML · CSS · JS 탭(빈 칸은 숨김) + 줄 번호 + 색 구분(Prism, cdnjs) + [▶ 결과](세 칸을 합쳐 sandbox iframe 에서 실행, jQuery 코드면 jQuery 자동 포함) + 복사 + 긴 코드는 [전체 펼치기].
+- 관리자 정답 칸은 HTML / CSS / JS 세 칸(answerHtml · answerCss · answerJs). 예전 한 칸 정답(answer)은 '코드' 탭으로 보이고, 수정하면 HTML 칸으로 옮겨진다.

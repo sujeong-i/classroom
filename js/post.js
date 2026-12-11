@@ -88,26 +88,85 @@ $(function () {
       (link ? '<a class="post__ext" href="' + CA.esc(link) + '" target="_blank" rel="noopener noreferrer"><span>원문 · 참고 링크</span><b>' + CA.esc(CA.host(link)) + '</b><i aria-hidden="true">↗</i><span class="sr-only">(새 창)</span></a>' : '') +
       (canPreview ? '<button type="button" class="post__ext js-preview"><span>결과 미리보기</span><b>예제 화면을 새 창으로 열어요</b><i aria-hidden="true">↗</i></button>' : '') +
       (p.fileUrl ? '<a class="post__ext post__ext--file" href="' + CA.esc(p.fileUrl) + '" download="' + CA.esc(p.fileName) + '"><span>' + (IS_DRILL ? '문제 파일' : '첨부파일') + '</span><b>' + CA.esc(p.fileName) + ' · ' + CA.fmtSize(p.fileSize) + '</b><i aria-hidden="true">↓</i></a>' : '') +
-      (IS_DRILL && (p.answer || p.answerUrl) ? answerHtml(p) : '') +
+      (IS_DRILL && hasAnswer(p) ? answerHtml(p) : '') +
       '<nav class="post__nav" aria-label="다른 글">' + navItem(older, '이전 글', 'is-prev') +
         '<a class="btn btn--line post__list" href="' + listUrl(p) + '">목록</a>' + navItem(newer, '다음 글', 'is-next') + '</nav>' +
     '</div>');
   }
 
-  // 연습문제 정답 (접어 두고 [정답 보기]로 펼침)
+  /* ---------- 연습문제 정답 ----------
+   * HTML · CSS · JS 탭 + 줄 번호 + 색 구분(Prism) + ▶ 결과 + 복사
+   * 예전 형식(answer 한 칸)은 '코드' 탭으로 보여 준다.
+   */
+  var LANGS = [
+    { k: 'answerHtml', name: 'HTML', prism: 'markup' },
+    { k: 'answerCss',  name: 'CSS',  prism: 'css' },
+    { k: 'answerJs',   name: 'JS',   prism: 'javascript' },
+    { k: 'answer',     name: '코드', prism: 'markup' }
+  ];
+  function codeTabs(p) { return $.grep(LANGS, function (l) { return $.trim(p[l.k] || '') !== ''; }); }
+  function hasAnswer(p) { return codeTabs(p).length || p.answerUrl; }
+  function canRun(p) { return !!($.trim(p.answerHtml || '') || $.trim(p.answerCss || '') || $.trim(p.answerJs || '')); }
+  function codeBlock(src, lang) {
+    var lines = String(src).replace(/\s+$/, '').split('\n');
+    var html = window.Prism && Prism.languages[lang] ? Prism.highlight(lines.join('\n'), Prism.languages[lang], lang) : CA.esc(lines.join('\n'));
+    var nums = $.map(lines, function (_, i) { return '<span>' + (i + 1) + '</span>'; }).join('');
+    return '<div class="code"><span class="code__nums" aria-hidden="true">' + nums + '</span><pre class="code__pre"><code class="language-' + lang + '">' + html + '</code></pre></div>';
+  }
+  // 결과 화면: 사이트와 분리된 iframe(sandbox) 안에서 실행
+  function runDoc(p) {
+    var js = p.answerJs || '', needJq = /\$\(|jQuery/.test(js);
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<style>body{margin:16px;font-family:system-ui,sans-serif}</style><style>' + (p.answerCss || '').replace(/<\/style/gi, '<\\/style') + '</style></head><body>' +
+      (p.answerHtml || '') +
+      (needJq ? '<script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>' : '') +
+      (js ? '<script>' + js.replace(/<\/script/gi, '<\\/script') + '<\/script>' : '') + '</body></html>';
+  }
   function answerHtml(p) {
+    var tabs = codeTabs(p), run = canRun(p);
+    var tabBtns = $.map(tabs, function (l, i) {
+      return '<button type="button" role="tab" class="ctab' + (i === 0 ? ' is-on' : '') + '" aria-selected="' + (i === 0) + '" data-pane="' + l.k + '">' + l.name + '</button>';
+    }).join('') + (run ? '<button type="button" role="tab" class="ctab ctab--run' + (tabs.length ? '' : ' is-on') + '" aria-selected="' + !tabs.length + '" data-pane="run">▶ 결과</button>' : '');
+    var panes = $.map(tabs, function (l, i) {
+      return '<div class="cpane" data-pane="' + l.k + '"' + (i === 0 ? '' : ' hidden') + '>' + codeBlock(p[l.k], l.prism) + '</div>';
+    }).join('') + (run ? '<div class="cpane cpane--run" data-pane="run"' + (tabs.length ? ' hidden' : '') + '><iframe class="crun" title="정답 결과 화면" sandbox="allow-scripts" loading="lazy"></iframe></div>' : '');
     return '<section class="answer" aria-label="정답">' +
       '<button type="button" class="answer__toggle js-answer" aria-expanded="false" aria-controls="answerBody">' +
         '<span class="answer__q">먼저 스스로 풀어 보셨나요?</span><b>정답 보기</b><i aria-hidden="true">+</i></button>' +
       '<div class="answer__body" id="answerBody" hidden>' +
-        (p.answer ? '<pre class="answer__text"><code>' + CA.esc(p.answer) + '</code></pre>' : '') +
+        (tabs.length || run ? '<div class="codebox">' +
+          '<div class="codebox__bar"><div class="codebox__tabs" role="tablist" aria-label="정답 코드">' + tabBtns + '</div>' +
+            '<button type="button" class="codebox__btn js-copy">복사</button></div>' +
+          '<div class="codebox__body">' + panes + '</div>' +
+          '<button type="button" class="codebox__more js-more" hidden>전체 펼치기 ↓</button>' +
+        '</div>' : '') +
         (p.answerUrl ? '<a class="post__ext post__ext--file" href="' + CA.esc(p.answerUrl) + '" download="' + CA.esc(p.answerName) + '"><span>정답 파일</span><b>' + CA.esc(p.answerName) + ' · ' + CA.fmtSize(p.answerSize) + '</b><i aria-hidden="true">↓</i></a>' : '') +
       '</div></section>';
+  }
+  function checkMore() {
+    var $b = $('.codebox__body'), $pane = $b.find('.cpane:not([hidden])');
+    var tall = $pane.length && !$pane.hasClass('cpane--run') && $pane[0].scrollHeight > 460;
+    $('.js-more').prop('hidden', !tall || $b.hasClass('is-full'));
   }
   $view.on('click', '.js-answer', function () {
     var open = $(this).attr('aria-expanded') !== 'true';
     $(this).attr('aria-expanded', open).find('b').text(open ? '정답 접기' : '정답 보기').end().find('i').text(open ? '−' : '+');
     $('#answerBody').prop('hidden', !open);
+    if (open) { var $f = $('.crun'); if ($f.length && !$f.attr('srcdoc')) $f.attr('srcdoc', runDoc(find(currentId))); checkMore(); }
+  });
+  $view.on('click', '.ctab', function () {
+    var pane = $(this).data('pane');
+    $(this).addClass('is-on').attr('aria-selected', true).siblings().removeClass('is-on').attr('aria-selected', false);
+    $('.cpane').each(function () { this.hidden = $(this).data('pane') !== pane; });
+    $('.js-copy').prop('hidden', pane === 'run');
+    checkMore();
+  });
+  $view.on('click', '.js-more', function () { $('.codebox__body').addClass('is-full'); $(this).prop('hidden', true); });
+  $view.on('click', '.js-copy', function () {
+    var pane = $('.ctab.is-on').data('pane'), p = find(currentId), txt = p && p[pane] || '', $b = $(this);
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () {
+      $b.text('복사됨 ✓'); setTimeout(function () { $b.text('복사'); }, 1500);
+    }, function () { CA.toast('코드를 드래그해서 직접 복사해 주세요.'); });
   });
   $view.on('click', '.js-edit', function () { if (CA.requireAdmin()) openEditor(find(currentId)); });
   $view.on('click', '.js-del', function () {
@@ -159,7 +218,10 @@ $(function () {
     $('input[name=ecat][value=' + c + ']').prop('checked', true);
     $('#editorTitle').val(p ? p.title : '');
     if (IS_DRILL) {
-      $('#editorAnswer').val(p ? p.answer || '' : '');
+      // 예전 한 칸짜리 정답은 HTML 칸으로 옮겨 준다
+      $('#editorAnswerHtml').val(p ? p.answerHtml || (!p.answerCss && !p.answerJs ? p.answer || '' : '') : '');
+      $('#editorAnswerCss').val(p ? p.answerCss || '' : '');
+      $('#editorAnswerJs').val(p ? p.answerJs || '' : '');
       $('#editorAnswerFile').val('');
       $('#editorAnswerHint').text(p && p.answerName ? '지금 파일: ' + p.answerName + ' — 새 파일을 고르면 바뀌어요.' : '');
     }
@@ -182,6 +244,14 @@ $(function () {
   }
 
   $editor.on('input change', 'input, textarea, [contenteditable]', function () { dirty = true; });
+  // 코드 칸: Tab 키 = 공백 2칸 (Shift+Tab 은 원래대로 다음 칸으로)
+  $editor.on('keydown', '.code-field', function (e) {
+    if (e.key !== 'Tab' || e.shiftKey) return;
+    e.preventDefault();
+    var el = this, s = el.selectionStart, en = el.selectionEnd;
+    el.value = el.value.slice(0, s) + '  ' + el.value.slice(en);
+    el.selectionStart = el.selectionEnd = s + 2; dirty = true;
+  });
   $(window).on('beforeunload', function () { if (dirty && !$editor.prop('hidden')) return '작성 중인 글이 있어요.'; });
 
   // 커서 위치 기억 (툴바 · 사진 버튼을 눌러도 본문 위치 유지)
@@ -286,7 +356,12 @@ $(function () {
       date: IS_CLASS ? $('#editorDate').val() : (old ? old.date : CA.today())
     });
     if (IS_CLASS) { data.cohort = $('#editorCohort').val(); data.preview = preview; }
-    if (IS_DRILL) data.answer = $('#editorAnswer').val().replace(/\s+$/, '');
+    if (IS_DRILL) {
+      data.answerHtml = $('#editorAnswerHtml').val().replace(/\s+$/, '');
+      data.answerCss = $('#editorAnswerCss').val().replace(/\s+$/, '');
+      data.answerJs = $('#editorAnswerJs').val().replace(/\s+$/, '');
+      delete data.answer;
+    }
     if (/<img/i.test(html)) delete data.thumb; // 본문에 사진이 있으면 첫 사진이 대표 이미지
     var $btn = $(this).prop('disabled', true);
     $.when(file ? CA.readFile(file) : null, aFile ? CA.readFile(aFile) : null).done(function (fileUrl, aUrl) {

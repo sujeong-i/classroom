@@ -143,10 +143,55 @@ button.post__ext { width: 100%; text-align: left; font: inherit; color: inherit;
   &[hidden] { display: none; }
   .post__ext { margin-top: 16px; }
 }
-.answer__text { margin-top: 20px; padding: 20px 22px; border-radius: $radius-sm; background: #1C1C1C; color: #F2EDE4; overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; line-height: 1.7; white-space: pre;
-}
 .editor__answer { margin-top: 32px; padding: 24px; border: 1px dashed $c-ink; border-radius: $radius; display: grid; gap: 18px;
   textarea { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; }
 }
 .editor__answer-h { font-size: 18px; font-weight: 800; small { margin-left: 8px; font-size: 13px; font-weight: 500; color: $c-ink-2; } }
+
+// 정답 코드 상자 — 탭 · 줄 번호 · 색 구분 · 결과
+.codebox { margin-top: 20px; border-radius: $radius-sm; background: #1C1C1C; color: #F2EDE4; overflow: hidden; }
+.codebox__bar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 0 8px; border-bottom: 1px solid rgba(#fff, .1); }
+.codebox__tabs { display: flex; gap: 2px; overflow-x: auto; margin-right: auto; }
+.ctab { height: 40px; padding: 0 18px; border-radius: 8px 8px 0 0; font-size: 14px; font-weight: 700; color: rgba(#F2EDE4, .55); letter-spacing: .02em; cursor: pointer; transition: color .2s, background .2s;
+  &:hover { color: #F2EDE4; }
+  &.is-on { color: #F2EDE4; background: rgba(#fff, .08); box-shadow: inset 0 -2px 0 $c-tool; }
+  &--run { color: $c-tool; }
+}
+.codebox__btn { height: 32px; padding: 0 14px; margin-bottom: 8px; border-radius: 999px; border: 1px solid rgba(#fff, .25); font-size: 13px; font-weight: 600; color: #F2EDE4; cursor: pointer;
+  &:hover { background: #F2EDE4; color: #1C1C1C; }
+  &[hidden] { display: none; }
+}
+.codebox__body { position: relative; max-height: 460px; overflow: auto;
+  &.is-full { max-height: none; }
+}
+.cpane[hidden] { display: none; }
+.code { display: flex; font-family: ui-monospace, SFMono-Regular, Consolas, 'D2Coding', monospace; font-size: 14px; line-height: 1.7; }
+.code__nums { flex-shrink: 0; padding: 18px 12px 18px 16px; text-align: right; color: rgba(#F2EDE4, .3); user-select: none; border-right: 1px solid rgba(#fff, .08);
+  span { display: block; }
+}
+.code__pre { flex: 1; margin: 0; padding: 18px 20px; overflow-x: auto; white-space: pre; tab-size: 2;
+  code { font: inherit; }
+}
+.cpane--run { background: #fff; }
+.crun { display: block; width: 100%; height: 420px; border: 0; background: #fff; }
+.codebox__more { display: block; width: 100%; height: 44px; border-top: 1px solid rgba(#fff, .1); font-size: 13px; font-weight: 700; color: $c-tool; cursor: pointer;
+  &:hover { background: rgba(#fff, .05); }
+  &[hidden] { display: none; }
+}
+// Prism 의 .tag 등이 사이트의 태그 칩(.tag) 스타일과 겹치지 않게 초기화
+.code .token { display: inline; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; }
+// Prism 색 (어두운 배경)
+.code .token {
+  &.comment, &.prolog, &.doctype, &.cdata { color: #8B8577; font-style: italic; }
+  &.tag, &.selector, &.keyword { color: #FF8A65; }
+  &.attr-name, &.property { color: #C6F432; }
+  &.attr-value, &.string { color: #7FD8BE; }
+  &.number, &.unit, &.boolean { color: #FFC53D; }
+  &.function { color: #82AAFF; }
+  &.punctuation, &.operator { color: rgba(#F2EDE4, .7); }
+  &.atrule, &.rule { color: #F25C9C; }
+}
+.editor__codes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  @include bp(lg) { grid-template-columns: 1fr; }
+  textarea { min-height: 220px; background: #1C1C1C !important; color: #F2EDE4 !important; border-color: #1C1C1C !important; line-height: 1.6; tab-size: 2; white-space: pre; }
+}
