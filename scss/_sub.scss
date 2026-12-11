@@ -69,7 +69,7 @@
     display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px;
     b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     span { flex-shrink: 0; color: $c-ink-2; font-variant-numeric: tabular-nums; }
-    &::before { content: '⎘'; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: $c-tool; font-weight: 800; }
+    &::before { content: '↓'; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: $c-tool; padding-top: 3px; font-weight: 800; }
     &.is-none { color: $c-ink-2; &::before { content: '–'; background: rgba($c-ink, .07); } }
   }
   &__date { font-size: 14px; color: $c-ink-2; font-variant-numeric: tabular-nums; }
