@@ -263,12 +263,36 @@ $(function () {
 
   $editor.on('input change', 'input, textarea, [contenteditable]', function () { dirty = true; });
   // 코드 칸: Tab 키 = 공백 2칸 (Shift+Tab 은 원래대로 다음 칸으로)
+  // 코드 칸 Tab: 들여쓰기(공백 2칸) / Shift+Tab: 내어쓰기 — 여러 줄을 선택하면 선택한 줄 전부
+  var IND = '  ';
+  function replaceRange(el, from, to, text) {
+    el.focus(); el.setSelectionRange(from, to);
+    // insertText 로 바꾸면 Ctrl+Z 되돌리기 기록이 남는다 (지원 안 하면 value 로 직접)
+    if (!document.execCommand('insertText', false, text)) el.setRangeText(text, from, to, 'end');
+  }
   $editor.on('keydown', '.code-field', function (e) {
-    if (e.key !== 'Tab' || e.shiftKey) return;
+    if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
     e.preventDefault();
-    var el = this, s = el.selectionStart, en = el.selectionEnd;
-    el.value = el.value.slice(0, s) + '  ' + el.value.slice(en);
-    el.selectionStart = el.selectionEnd = s + 2; dirty = true;
+    var el = this, v = el.value, s = el.selectionStart, en = el.selectionEnd;
+    var multi = v.slice(s, en).indexOf('\n') > -1;
+    if (!e.shiftKey && !multi) {                       // 한 줄: 커서 자리에 공백 2칸
+      replaceRange(el, s, en, IND); dirty = true; return;
+    }
+    var ls = v.lastIndexOf('\n', s - 1) + 1;            // 첫 줄 시작
+    var endAt = multi && en > s && v[en - 1] === '\n' ? en - 1 : en;   // 다음 줄 맨 앞까지 잡힌 줄은 빼기
+    var le = v.indexOf('\n', endAt); if (le < 0) le = v.length;   // 마지막 줄 끝
+    var lines = v.slice(ls, le).split('\n'), first = 0, total = 0;
+    lines = lines.map(function (line, i) {
+      if (!e.shiftKey) { if (!line) return line; if (i === 0) first = IND.length; total += IND.length; return IND + line; }
+      var cut = /^\t/.test(line) ? 1 : (line.match(/^ {1,2}/) || [''])[0].length;
+      if (i === 0) first = -cut; total -= cut;
+      return line.slice(cut);
+    });
+    if (!total) return;
+    replaceRange(el, ls, le, lines.join('\n'));
+    // 선택 영역 다시 잡기 (한 줄 내어쓰기는 커서만 옮김)
+    var ns = s === ls && first > 0 ? ls : Math.max(ls, s + first), ne = multi ? en + total : Math.max(ls, en + first);
+    el.setSelectionRange(ns, ne); dirty = true;
   });
   $(window).on('beforeunload', function () { if (dirty && !$editor.prop('hidden')) return '작성 중인 글이 있어요.'; });
 
@@ -322,13 +346,31 @@ $(function () {
   $('#editorImg').on('change', function () { insertImages(this.files); this.value = ''; });
 
   // 붙여넣기: 사진은 사진으로, 글은 서식을 정리해서
+  // 붙여넣은 글의 색 · 기울임이 이어서 치는 글자에 번지지 않게: 커서를 서식 태그 바깥으로 뺀다
+  var INLINE = { SPAN: 1, FONT: 1, I: 1, EM: 1, B: 1, STRONG: 1, U: 1, S: 1, STRIKE: 1 };
+  function escapeStyle() {
+    var s = window.getSelection(); if (!s.rangeCount || !s.isCollapsed) return;
+    var n = s.anchorNode, out = null;
+    if (n.nodeType === 3 && s.anchorOffset < n.nodeValue.length) return;      // 글 중간이면 그대로
+    for (n = n.nodeType === 3 ? n.parentNode : n; n && n !== body && INLINE[n.nodeName] && !n.nextSibling; n = n.parentNode) out = n;
+    if (!out) return;
+    var t = document.createTextNode('\u200b'), r = document.createRange();
+    out.parentNode.insertBefore(t, out.nextSibling);
+    r.setStart(t, 1); r.collapse(true); s.removeAllRanges(); s.addRange(r);
+  }
   $body.on('paste', function (e) {
     var cd = e.originalEvent.clipboardData; if (!cd) return;
     var files = $.grep($.makeArray(cd.files || []), function (f) { return /^image\//.test(f.type); });
     e.preventDefault(); saveRange();
     if (files.length) { insertImages(files); return; }
     var html = cd.getData('text/html');
-    if (html) document.execCommand('insertHTML', false, CA.sanitize(html));
+    if (html) {
+      // 목록 · 제목 안에 붙이거나 코드 편집기에서 복사한 글은 블록을 풀어서 줄(<br>)로 넣는다
+      var code = CA.isCodePaste(html), sel = window.getSelection(), at = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
+      var inList = at && $(at.nodeType === 1 ? at : at.parentNode).closest('li, h2, h3', body).length;
+      document.execCommand('insertHTML', false, CA.sanitize(html, { inline: code || inList, code: code }));
+      escapeStyle();
+    }
     else document.execCommand('insertText', false, cd.getData('text/plain'));
     dirty = true;
   });

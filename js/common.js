@@ -180,11 +180,17 @@
                 UL: 1, OL: 1, LI: 1, A: 1, IMG: 1, HR: 1, FIGURE: 1, FIGCAPTION: 1, DIV: 1, SPAN: 1, FONT: 1 };
   var DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, SVG: 1, MATH: 1 };
   function safeImg(src) { return /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src) || /^https?:\/\//i.test(src) || /^(files|images)\//.test(src); }
-  CA.sanitize = function (html) {
+  var BLOCK = { DIV: 1, P: 1, H2: 1, H3: 1, BLOCKQUOTE: 1, UL: 1, OL: 1, LI: 1, FIGURE: 1, FIGCAPTION: 1 };
+  // 코드 편집기(VS Code 등)에서 복사한 글인지: 줄바꿈 유지(white-space: pre) 또는 고정폭 글꼴
+  CA.isCodePaste = function (html) { return /white-space:\s*pre|font-family:[^;"]*(consolas|monospace|courier|menlo|d2coding)/i.test(html || ''); };
+  // opts.inline: 블록(div · p · 목록 …)을 풀고 줄은 <br> 로 → 목록 안이나 문단 안에 붙여도 목록이 쪼개지지 않음
+  // opts.code: 코드 붙여넣기 — 연속 공백 · 들여쓰기를 유지
+  CA.sanitize = function (html, opts) {
+    opts = opts || {};
     var doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html'), root = doc.body.firstChild;
     (function clean(node) {
       $(node).contents().each(function () {
-        if (this.nodeType === 3) return;
+        if (this.nodeType === 3) { if (this.nodeValue.indexOf('\u200b') > -1) this.nodeValue = this.nodeValue.replace(/\u200b/g, ''); return; }
         if (this.nodeType !== 1) { this.parentNode.removeChild(this); return; }
         var tag = this.tagName;
         if (DROP[tag]) { this.parentNode.removeChild(this); return; }
@@ -206,8 +212,43 @@
         for (var k in keep) this.setAttribute(k, keep[k]);
       });
     })(root);
+    tidy(root, opts);
     return root.innerHTML;
   };
+  // 내가 주지 않은 간격이 생기는 원인 정리
+  function tidy(root, opts) {
+    var $r = $(root);
+    // 1) 완전히 빈 p (붙여넣기 · 브라우저가 만든 찌꺼기 — Enter 로 만든 빈 줄 <p><br></p> 은 그대로 둔다)
+    $r.find('p').filter(function () { return !this.childNodes.length; }).remove();
+    // 2) 내용 없는 목록 항목, 항목이 없는 목록
+    $r.find('li').filter(function () { return !$.trim($(this).text()) && !$(this).find('img').length; }).remove();
+    $r.find('ul, ol').filter(function () { return !$(this).children('li').length; }).remove();
+    // 3) 목록 항목 · 문단 끝에 남은 <br>
+    $r.find('li, p, h2, h3').each(function () {
+      var last = this.lastChild;
+      while (last && last.nodeType === 3 && !$.trim(last.nodeValue)) last = last.previousSibling;
+      if (last && last.nodeName === 'BR' && last.previousSibling) $(last).remove();
+    });
+    // 4) 바로 붙은 같은 종류 목록은 하나로 (ul + ul → ul)
+    $r.find('ul + ul, ol + ol').get().reverse().forEach(function (el) {
+      var prev = el.previousElementSibling;
+      if (prev && prev.nodeName === el.nodeName) { $(prev).append($(el).children()); $(el).remove(); }
+    });
+    if (opts.code) $r.find('*').addBack().contents().filter(function () { return this.nodeType === 3; }).each(function () {
+      this.nodeValue = this.nodeValue.replace(/^ +| {2,}/g, function (s) { return s.replace(/ /g, '\u00a0'); }).replace(/\t/g, '\u00a0\u00a0');
+    });
+    if (opts.inline) {
+      $r.find('*').get().reverse().forEach(function (el) {
+        if (!BLOCK[el.nodeName]) return;
+        var next = el.nextSibling;
+        while (next && next.nodeType === 3 && !$.trim(next.nodeValue)) next = next.nextSibling;
+        if (next && !(el.lastChild && el.lastChild.nodeName === 'BR')) el.appendChild(el.ownerDocument.createElement('br'));
+        $(el).replaceWith(el.childNodes);
+      });
+      // 맨 끝 <br> 정리
+      var l = root.lastChild; while (l && (l.nodeName === 'BR' || l.nodeType === 3 && !$.trim(l.nodeValue))) { root.removeChild(l); l = root.lastChild; }
+    }
+  }
   CA.textOf = function (html) { return $.trim($('<div>').html(CA.sanitize(html)).text().replace(/\s+/g, ' ')); };
 
   /* ---------- 토스트 ---------- */

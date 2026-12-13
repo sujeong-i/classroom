@@ -52,6 +52,9 @@
   strong, b { font-weight: 700; }
   a { color: #2A46E0; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
   ul, ol { padding-left: 1.4em; li + li { margin-top: .35em; } }
+  // 목록 항목 안의 문단 · div 는 여백 없이 (붙여넣은 글이 항목 사이를 벌리지 않게)
+  li > p, li > div { margin: 0; }
+  li > ul, li > ol { margin-top: .35em; }
   ul { list-style: disc; } ol { list-style: decimal; }
   blockquote { padding: 20px 24px; border-left: 4px solid $c-tool; background: $c-paper; border-radius: 0 $radius-sm $radius-sm 0; color: $c-ink-2; }
   hr { border: 0; height: 1px; background: $c-line; margin-block: 2.4em; }
@@ -208,10 +211,13 @@ button.post__ext { width: 100%; text-align: left; font: inherit; color: inherit;
   textarea { min-height: 220px; background: #1C1C1C !important; color: #F2EDE4 !important; border-color: #1C1C1C !important; line-height: 1.6; tab-size: 2; white-space: pre; }
 }
 
-// 연습문제 상세(problem.html)만 본문 폭 1600px — 헤더 · 푸터는 사이트 공통 폭 유지
+// 연습문제(problem.html) · 수업자료(lesson.html) 상세는 본문 폭을 사이트 공통 폭($container, 1280px)으로
+// 오픈 자료(post.html)는 위의 .post__wrap 860px 그대로
 .page-post[data-kind='drill'] main .container,
 .page-post[data-kind='drill'] .post__wrap,
-.page-post[data-kind='drill'] .editor__wrap { max-width: $container; }
+.page-post[data-kind='drill'] .editor__wrap,
+.page-post[data-kind='class'] .post__wrap,
+.page-post[data-kind='class'] .editor__wrap { max-width: $container; }
 
 // 수업자료 예제 코드 (lesson.html)
 .lcode { margin-top: 56px;

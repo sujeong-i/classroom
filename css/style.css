@@ -2688,6 +2688,12 @@ a:hover .thumb code, a:hover .thumb img {
 .post__body ul li + li, .post__body ol li + li {
   margin-top: 0.35em;
 }
+.post__body li > p, .post__body li > div {
+  margin: 0;
+}
+.post__body li > ul, .post__body li > ol {
+  margin-top: 0.35em;
+}
 .post__body ul {
   list-style: disc;
 }
@@ -3357,7 +3363,9 @@ button.post__ext {
 
 .page-post[data-kind=drill] main .container,
 .page-post[data-kind=drill] .post__wrap,
-.page-post[data-kind=drill] .editor__wrap {
+.page-post[data-kind=drill] .editor__wrap,
+.page-post[data-kind=class] .post__wrap,
+.page-post[data-kind=class] .editor__wrap {
   max-width: 1280px;
 }
 
