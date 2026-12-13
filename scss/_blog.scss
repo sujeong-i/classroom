@@ -159,7 +159,7 @@ button.post__ext { width: 100%; text-align: left; font: inherit; color: inherit;
   .post__ext { margin-top: 16px; }
 }
 .editor__answer { margin-top: 32px; padding: 24px; border: 1px dashed $c-ink; border-radius: $radius; display: grid; gap: 18px;
-  textarea { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; }
+  textarea { font-family: $f-code; font-size: 14px; }
 }
 .editor__answer-h { font-size: 18px; font-weight: 800; small { margin-left: 8px; font-size: 13px; font-weight: 500; color: $c-ink-2; } }
 
@@ -180,11 +180,11 @@ button.post__ext { width: 100%; text-align: left; font: inherit; color: inherit;
   &.is-full { max-height: none; }
 }
 .cpane[hidden] { display: none; }
-.code { display: flex; font-family: ui-monospace, SFMono-Regular, Consolas, 'D2Coding', monospace; font-size: 14px; line-height: 1.7; }
+.code { display: flex; font-family: $f-code; font-size: 14px; line-height: 1.7; }
 .code__nums { flex-shrink: 0; padding: 18px 12px 18px 16px; text-align: right; color: rgba(#F2EDE4, .3); user-select: none; border-right: 1px solid rgba(#fff, .08);
   span { display: block; }
 }
-.code__pre { flex: 1; margin: 0; padding: 18px 20px; overflow-x: auto; white-space: pre; tab-size: 2;
+.code__pre { flex: 1; margin: 0; padding: 18px 20px; overflow-x: auto; white-space: pre; tab-size: 2; font: inherit; // pre 기본 글꼴(monospace) 대신 .code 글꼴
   code { font: inherit; }
 }
 .cpane--run { background: #fff; }

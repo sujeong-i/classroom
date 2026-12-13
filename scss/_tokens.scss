@@ -42,6 +42,8 @@ $subjects: (
 // Typography — 영문 Figtree(웨이트 대비) + 국문 Pretendard
 $f-base: 'Figtree', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
 $f-hand: 'Nanum Pen Script', cursive;
+// 코드 칸 · 코드 상자 글꼴 (수업자료 예제 코드 · 연습문제 정답)
+$f-code: 'Noto Sans KR', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
 
 // Layout
 $container: 1280px;        // 메인 · 서브 콘텐츠 폭
