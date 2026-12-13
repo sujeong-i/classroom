@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body class="page-sub page-post" data-kind="open">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -54,13 +54,7 @@
     <!-- 글쓰기 · 수정 (관리자) -->
     <section class="editor" id="editor" aria-labelledby="editorLabel" hidden>
       <div class="container editor__wrap">
-        <div class="editor__top">
-          <p class="label" id="editorLabel">New Post</p>
-          <div class="editor__actions">
-            <button type="button" class="btn btn--line btn--sm js-editor-cancel">취소</button>
-            <button type="button" class="btn btn--ink btn--sm js-editor-save">발행</button>
-          </div>
-        </div>
+        <p class="label" id="editorLabel">New Post</p>
         <div class="seg editor__cats" role="radiogroup" aria-label="분류">
           <input type="radio" name="ecat" id="ec1" value="design" checked><label for="ec1">디자인</label>
           <input type="radio" name="ecat" id="ec2" value="coding"><label for="ec2">코딩</label>
@@ -113,8 +107,16 @@
         </div>
 
 
-        <p class="modal__msg" id="editorMsg" role="alert"></p>
-        <p class="editor__usage" id="editorUsage"></p>
+        <div class="editor__foot">
+          <div class="editor__info">
+            <p class="modal__msg" id="editorMsg" role="alert"></p>
+            <p class="editor__usage" id="editorUsage"></p>
+          </div>
+          <div class="editor__actions">
+            <button type="button" class="btn btn--line js-editor-cancel">취소</button>
+            <button type="button" class="btn btn--ink js-editor-save">발행</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -156,8 +158,8 @@
   <p class="admin-badge admin-only">관리자 모드 <button type="button" class="js-admin">로그아웃</button></p>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-  <script src="js/data.js?v=13"></script>
-  <script src="js/common.js?v=13"></script>
-  <script src="js/post.js?v=13"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/common.js?v=14"></script>
+  <script src="js/post.js?v=14"></script>
 </body>
 </html>
