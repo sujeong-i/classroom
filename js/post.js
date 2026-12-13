@@ -358,6 +358,41 @@ $(function () {
     out.parentNode.insertBefore(t, out.nextSibling);
     r.setStart(t, 1); r.collapse(true); s.removeAllRanges(); s.addRange(r);
   }
+  /* ---------- 목록 Enter 처리 ----------
+   * 빈 항목에서 Enter → 글머리를 없애고 목록 밖 문단으로 (중첩 목록이면 한 단계 위로)
+   * 브라우저 기본 동작은 항목 안에 보이지 않는 글자(빈 서식 태그 · 공백 · 붙여넣기 찌꺼기)가 있으면
+   * 빈 항목으로 보지 않아 계속 글머리만 새로 만들기 때문에 직접 처리한다 */
+  function caretNode() { var s = window.getSelection(); return s.rangeCount ? s.getRangeAt(0).startContainer : null; }
+  function placeCaret(el) { var r = document.createRange(), s = window.getSelection(); r.setStart(el, 0); r.collapse(true); s.removeAllRanges(); s.addRange(r); }
+  function isBlank(el) { return !$(el).find('img, hr').length && !$(el).text().replace(/[\s\u00a0\u200b\ufeff]/g, ''); }
+  function leaveList(li) {
+    var list = li.parentNode, $list = $(list);
+    if ($list.parent().is('p')) $list.unwrap();                       // <p><ul>…</ul></p> 처럼 잘못 감싼 경우 먼저 풀기
+    var $after = $(li).nextAll('li'), outer = $list.parent().closest('li', body)[0], target;
+    if (outer) {                                                       // 중첩 목록 → 바깥 목록의 항목으로 한 단계 올리기
+      target = document.createElement('li'); target.innerHTML = '<br>';
+      if ($after.length) $('<' + list.nodeName.toLowerCase() + '>').append($after).appendTo(target);
+      $(outer).after(target);
+    } else {                                                           // 맨 바깥 목록 → 문단으로
+      target = document.createElement('p'); target.innerHTML = '<br>';
+      $list.after(target);
+      if ($after.length) $('<' + list.nodeName.toLowerCase() + '>').append($after).insertAfter(target);
+    }
+    $(li).remove();
+    if (!$list.children('li').length) $list.remove();
+    placeCaret(target); dirty = true; saveRange();
+  }
+  $body.on('keydown', function (e) {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    var n = caretNode(); if (!n || !window.getSelection().isCollapsed) return;
+    var li = $(n.nodeType === 1 ? n : n.parentNode).closest('li', body)[0];
+    if (li && isBlank(li)) { e.preventDefault(); leaveList(li); }
+  });
+  // 빈 본문에서 시작하면 첫 줄도 <p> 로 (맨 앞 줄이 문단 밖에 남아 목록이 <p> 안에 들어가는 문제 방지)
+  $body.on('focus input', function () {
+    if (!$.trim($body.text()) && !$body.find('img, hr, li').length && !$body.children('p').length) { body.innerHTML = '<p><br></p>'; placeCaret(body.firstChild); }
+  });
+
   $body.on('paste', function (e) {
     var cd = e.originalEvent.clipboardData; if (!cd) return;
     var files = $.grep($.makeArray(cd.files || []), function (f) { return /^image\//.test(f.type); });

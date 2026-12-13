@@ -155,7 +155,8 @@ $(function () {
     }
     var posts = sorted($.grep(getAll(), inScope)), q = $.trim($q.val()).toLowerCase();
     var items = $.grep(posts, function (p) { return CA.hasCat(p, cat) && matches(p, q); });
-    var render1 = isDrill ? function (p, i) { return CA.rowHtml(p, i, DRILL_ROW); } : isClass ? CA.rowHtml : CA.cardHtml;
+    var render1 = isDrill ? function (p, i) { return CA.rowHtml(p, i, DRILL_ROW, items.length); }
+      : isClass ? function (p, i) { return CA.rowHtml(p, i, null, items.length); } : CA.cardHtml;
     $list.html(items.length ? $.map(items, render1).join('') :
       '<li class="' + (isClass || isDrill ? 'flist__empty' : 'ggrid__empty') + '">' + (q ? '"' + CA.esc(q) + '" 검색 결과가 없어요.' : '아직 올라온 자료가 없어요.') + '</li>');
     $('#fileCount').text(items.length);

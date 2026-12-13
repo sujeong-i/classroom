@@ -134,14 +134,16 @@
   CA.host = function (u) { return CA.safeUrl(u).replace(/^https?:\/\//, '').split('/')[0]; };
   CA.lessonUrl = function (id) { return 'lesson.html?id=' + encodeURIComponent(id); };
   // o: { url: 상세 주소 함수, dlabel: 날짜 이름, none: 첨부 없을 때 문구 }
-  CA.rowHtml = function (p, i, o) {
+  // 번호: total 을 주면 게시판처럼 역순(가장 최근 글 = 가장 큰 번호), 없으면 1부터
+  CA.rowHtml = function (p, i, o, total) {
     o = o && o.url ? o : { url: CA.lessonUrl, dlabel: '수업일', none: '첨부 없음' };
+    var no = total ? total - i : i + 1;
     var id = CA.esc(p.id), info, href = o.url(p.id);
     if (p.fileUrl) info = '<p class="frow__file"><b title="' + CA.esc(p.fileName) + '">' + CA.esc(p.fileName) + '</b><span>' + CA.fmtSize(p.fileSize) + '</span></p>';
     else info = '<p class="frow__file is-none">' + o.none + '</p>';
     return '<li class="frow" id="' + id + '">' +
       '<a class="frow__link" href="' + href + '">' +
-        '<span class="frow__no">' + CA.pad(i + 1) + '</span>' +
+        '<span class="frow__no">' + CA.pad(no) + '</span>' +
         '<div class="frow__main">' +
           '<div class="frow__tags">' + CA.tagsHtml(p) + '</div>' +
           '<h2 class="frow__title">' + CA.esc(p.title) + '</h2>' +
