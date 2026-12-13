@@ -347,7 +347,72 @@
   };
 
   /* ---------- 파일 → dataURL (관리자 업로드) ---------- */
-  CA.MAX_FILE = 3 * 1024 * 1024; // 1차 localStorage 저장 한도
+  CA.MAX_FILE = 3 * 1024 * 1024;    // 사진 등 localStorage 에 바로 넣는 것의 한도
+  CA.MAX_ATTACH = 50 * 1024 * 1024; // 첨부파일 한도 — IndexedDB(브라우저 파일 저장소)에 따로 보관
+
+  /* ---------- 첨부파일 저장소 (IndexedDB) ----------
+   * 글 목록(localStorage, 약 5MB)과 분리해서 파일만 IndexedDB 에 둔다 → 큰 zip 도 저장 가능.
+   * 글에는 'idb:<키>' 주소만 남긴다. 이 브라우저 안에만 있는 것은 같다 (모두에게 보이려면 files 폴더 + data.js).
+   */
+  var dbp = null;
+  function idb() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res, rej) {
+      if (!window.indexedDB) { rej(new Error('no-idb')); return; }
+      var rq = indexedDB.open('ca2_files', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('files'); };
+      rq.onsuccess = function () { res(rq.result); };
+      rq.onerror = function () { rej(rq.error); };
+    });
+    return dbp;
+  }
+  function tx(mode, fn) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var t = db.transaction('files', mode), st = t.objectStore('files'), out = fn(st);
+        t.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); };
+        t.onerror = t.onabort = function () { rej(t.error || new Error('idb')); };
+      });
+    });
+  }
+  CA.isIdb = function (u) { return /^idb:/.test(u || ''); };
+  // 파일 저장 → 'idb:키' (저장 공간 부족 등은 reject)
+  CA.saveAttach = function (file) {
+    var key = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    return tx('readwrite', function (st) { st.put(file, key); }).then(function () { return 'idb:' + key; });
+  };
+  CA.removeAttach = function (u) {
+    if (!CA.isIdb(u)) return Promise.resolve();
+    return tx('readwrite', function (st) { st.delete(u.slice(4)); }).catch(function () {});
+  };
+  // 어떤 주소든 Blob 으로 (idb · data: · files/ 경로)
+  CA.blobOf = function (u) {
+    if (!CA.isIdb(u)) return fetch(u).then(function (r) { return r.blob(); });
+    return tx('readonly', function (st) { return st.get(u.slice(4)); }).then(function (b) { if (!b) throw new Error('missing'); return b; });
+  };
+  // 다운로드 링크 속성: 일반 파일은 바로 받기, idb 파일은 클릭 때 꺼내서 받기
+  CA.dlAttrs = function (u, name) {
+    return CA.isIdb(u)
+      ? 'href="#" data-dl="1" data-url="' + CA.esc(u) + '" data-name="' + CA.esc(name) + '"'
+      : 'href="' + CA.esc(u) + '" download="' + CA.esc(name) + '"';
+  };
+  $(document).on('click', 'a[data-dl]', function (e) {
+    e.preventDefault();
+    var name = $(this).data('name');
+    CA.blobOf($(this).data('url')).then(function (b) {
+      var url = URL.createObjectURL(b), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }).catch(function () { CA.toast('이 브라우저에서 파일을 찾을 수 없어요. (다른 컴퓨터에서 올린 파일일 수 있어요)'); });
+  });
+  // html 미리보기 (첨부한 html 파일을 새 창으로)
+  CA.previewFile = function (u) {
+    var w = window.open('', '_blank');
+    CA.blobOf(u).then(function (b) { return b.text(); }).then(function (txt) {
+      var url = URL.createObjectURL(new Blob([txt], { type: 'text/html' }));
+      if (w) w.location = url; else window.open(url, '_blank');
+    }).catch(function () { if (w) w.close(); CA.toast('미리보기 파일을 찾을 수 없어요.'); });
+  };
   CA.readFile = function (file) {
     var d = $.Deferred(), r = new FileReader();
     r.onload = function () { d.resolve(r.result); };

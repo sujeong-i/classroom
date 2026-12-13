@@ -174,9 +174,7 @@ $(function () {
   $list.on('click', '.js-preview', function () {
     var p = find($(this).data('id')); if (!p) return;
     if (p.preview) { window.open(p.preview, '_blank', 'noopener'); return; }
-    fetch(p.fileUrl).then(function (r) { return r.text(); }).then(function (txt) {
-      window.open(URL.createObjectURL(new Blob([txt], { type: 'text/html' })), '_blank', 'noopener');
-    });
+    CA.previewFile(p.fileUrl);
   });
 
   /* =========================================================
@@ -240,7 +238,7 @@ $(function () {
     if (!title) { $msg.text('제목을 입력하세요.'); fv('title').trigger('focus'); return; }
     if (urlRaw && !url) { $msg.text('링크는 http:// 또는 https:// 로 시작해야 해요.'); fv('url').trigger('focus'); return; }
     if (preview && /^\s*javascript:/i.test(preview)) { $msg.text('미리보기 주소를 확인하세요.'); return; }
-    if (file && file.size > CA.MAX_FILE) { $msg.text('첨부파일이 3MB를 넘어요. (' + CA.fmtSize(file.size) + ')'); return; }
+    if (file && file.size > CA.MAX_ATTACH) { $msg.text('첨부파일이 50MB를 넘어요. (' + CA.fmtSize(file.size) + ')'); return; }
 
     var old = id ? find(id) : null;
     var data = $.extend({}, old || {}, {
@@ -254,8 +252,8 @@ $(function () {
     }
     $('#postSubmit').prop('disabled', true).text('저장 중…');
 
-    $.when(file ? CA.readFile(file) : null, thumb ? CA.resizeImage(thumb) : null).done(function (fileUrl, thumbUrl) {
-      if (fileUrl) { data.fileUrl = fileUrl; data.fileName = file.name; data.fileSize = file.size; }
+    $.when(file ? CA.saveAttach(file) : null, thumb ? CA.resizeImage(thumb) : null).done(function (fileUrl, thumbUrl) {
+      if (fileUrl) { if (old) CA.removeAttach(old.fileUrl); data.fileUrl = fileUrl; data.fileName = file.name; data.fileSize = file.size; }
       if (thumbUrl) data.thumb = thumbUrl;
       var posts = getAll();
       if (old) posts = $.map(posts, function (x) { return x.id === id ? data : x; });

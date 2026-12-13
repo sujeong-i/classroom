@@ -200,3 +200,10 @@ button.post__ext { width: 100%; text-align: left; font: inherit; color: inherit;
 .page-post[data-kind='drill'] main .container,
 .page-post[data-kind='drill'] .post__wrap,
 .page-post[data-kind='drill'] .editor__wrap { max-width: $container; }
+
+// 수업자료 예제 코드 (lesson.html)
+.lcode { margin-top: 56px;
+  .codebox { margin-top: 16px; }
+}
+.lcode__h { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+.editor__code { margin-top: 28px; }

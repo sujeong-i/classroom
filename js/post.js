@@ -18,6 +18,8 @@ $(function () {
   var LIST_NAME = IS_CLASS ? '수업자료' : IS_DRILL ? '연습문제' : '오픈 자료';
   var PAGE = IS_CLASS ? 'lesson.html' : IS_DRILL ? 'problem.html' : 'post.html';
   function urlOf(id) { return PAGE + '?id=' + encodeURIComponent(id); }
+  // 코드 칸 저장 이름: 연습문제 = 정답(answerHtml …), 수업자료 = 예제 코드(codeHtml …)
+  var CODE_PRE = IS_DRILL ? 'answer' : IS_CLASS ? 'code' : '';
   function listUrl(p, cat) {
     var q = [];
     if (IS_CLASS && p) q.push('cohort=' + encodeURIComponent(p.cohort));
@@ -66,7 +68,7 @@ $(function () {
     }
     document.title = p.title + ' — CLASS ARCHIVE';
     var c = CA.CAT[catOf(p)], link = CA.safeUrl(p.url);
-    var canPreview = IS_CLASS && (!!p.preview || /\.html?$/i.test(p.fileName || '') && /^data:/.test(p.fileUrl || ''));
+    var canPreview = IS_CLASS && (!!p.preview || /\.html?$/i.test(p.fileName || '') && /^(data|idb):/.test(p.fileUrl || ''));
     var bodyHtml = p.body ? CA.sanitize(p.body) : (p.desc ? '<p>' + CA.esc(p.desc) + '</p>' : '');
     var older = list[i + 1], newer = list[i - 1];
     function navItem(q, label, cls) {
@@ -85,28 +87,33 @@ $(function () {
         '</div>' +
       '</header>' +
       '<div class="post__body">' + bodyHtml + '</div>' +
+      (IS_CLASS && hasCode(p, 'code') ? '<section class="lcode" aria-labelledby="lcodeH"><h2 class="lcode__h" id="lcodeH">예제 코드</h2>' + codeBox(p, 'code', '예제 코드') + '</section>' : '') +
       (link ? '<a class="post__ext" href="' + CA.esc(link) + '" target="_blank" rel="noopener noreferrer"><span>원문 · 참고 링크</span><b>' + CA.esc(CA.host(link)) + '</b><i aria-hidden="true">↗</i><span class="sr-only">(새 창)</span></a>' : '') +
       (canPreview ? '<button type="button" class="post__ext js-preview"><span>결과 미리보기</span><b>예제 화면을 새 창으로 열어요</b><i aria-hidden="true">↗</i></button>' : '') +
-      (p.fileUrl ? '<a class="post__ext post__ext--file" href="' + CA.esc(p.fileUrl) + '" download="' + CA.esc(p.fileName) + '"><span>' + (IS_DRILL ? '문제 파일' : '첨부파일') + '</span><b>' + CA.esc(p.fileName) + ' · ' + CA.fmtSize(p.fileSize) + '</b><i aria-hidden="true">↓</i></a>' : '') +
-      (IS_DRILL && hasAnswer(p) ? answerHtml(p) : '') +
+      (p.fileUrl ? '<a class="post__ext post__ext--file" ' + CA.dlAttrs(p.fileUrl, p.fileName) + '><span>' + (IS_DRILL ? '문제 파일' : '첨부파일') + '</span><b>' + CA.esc(p.fileName) + ' · ' + CA.fmtSize(p.fileSize) + '</b><i aria-hidden="true">↓</i></a>' : '') +
+      (IS_DRILL && (hasCode(p, 'answer') || p.answerUrl) ? answerHtml(p) : '') +
       '<nav class="post__nav" aria-label="다른 글">' + navItem(older, '이전 글', 'is-prev') +
         '<a class="btn btn--line post__list" href="' + listUrl(p) + '">목록</a>' + navItem(newer, '다음 글', 'is-next') + '</nav>' +
     '</div>');
   }
 
-  /* ---------- 연습문제 정답 ----------
+  /* ---------- 코드 상자 (연습문제 정답 · 수업자료 예제 코드 공용) ----------
    * HTML · CSS · JS 탭 + 줄 번호 + 색 구분(Prism) + ▶ 결과 + 복사
-   * 예전 형식(answer 한 칸)은 '코드' 탭으로 보여 준다.
+   * pre = 'answer' (연습문제: answerHtml …) | 'code' (수업자료: codeHtml …)
+   * 연습문제 예전 형식(answer 한 칸)은 '코드' 탭으로 보여 준다.
    */
-  var LANGS = [
-    { k: 'answerHtml', name: 'HTML', prism: 'markup' },
-    { k: 'answerCss',  name: 'CSS',  prism: 'css' },
-    { k: 'answerJs',   name: 'JS',   prism: 'javascript' },
-    { k: 'answer',     name: '코드', prism: 'markup' }
-  ];
-  function codeTabs(p) { return $.grep(LANGS, function (l) { return $.trim(p[l.k] || '') !== ''; }); }
-  function hasAnswer(p) { return codeTabs(p).length || p.answerUrl; }
-  function canRun(p) { return !!($.trim(p.answerHtml || '') || $.trim(p.answerCss || '') || $.trim(p.answerJs || '')); }
+  function langs(pre) {
+    var l = [
+      { k: pre + 'Html', name: 'HTML', prism: 'markup' },
+      { k: pre + 'Css',  name: 'CSS',  prism: 'css' },
+      { k: pre + 'Js',   name: 'JS',   prism: 'javascript' }
+    ];
+    if (pre === 'answer') l.push({ k: 'answer', name: '코드', prism: 'markup' });
+    return l;
+  }
+  function codeTabs(p, pre) { return $.grep(langs(pre), function (l) { return $.trim(p[l.k] || '') !== ''; }); }
+  function canRun(p, pre) { return !!($.trim(p[pre + 'Html'] || '') || $.trim(p[pre + 'Css'] || '') || $.trim(p[pre + 'Js'] || '')); }
+  function hasCode(p, pre) { return codeTabs(p, pre).length > 0; }
   function codeBlock(src, lang) {
     var lines = String(src).replace(/\s+$/, '').split('\n');
     var html = window.Prism && Prism.languages[lang] ? Prism.highlight(lines.join('\n'), Prism.languages[lang], lang) : CA.esc(lines.join('\n'));
@@ -114,56 +121,65 @@ $(function () {
     return '<div class="code"><span class="code__nums" aria-hidden="true">' + nums + '</span><pre class="code__pre"><code class="language-' + lang + '">' + html + '</code></pre></div>';
   }
   // 결과 화면: 사이트와 분리된 iframe(sandbox) 안에서 실행
-  function runDoc(p) {
-    var js = p.answerJs || '', needJq = /\$\(|jQuery/.test(js);
+  function runDoc(p, pre) {
+    var js = p[pre + 'Js'] || '', needJq = /\$\(|jQuery/.test(js);
     return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<style>body{margin:16px;font-family:system-ui,sans-serif}</style><style>' + (p.answerCss || '').replace(/<\/style/gi, '<\\/style') + '</style></head><body>' +
-      (p.answerHtml || '') +
+      '<style>body{margin:16px;font-family:system-ui,sans-serif}</style><style>' + (p[pre + 'Css'] || '').replace(/<\/style/gi, '<\\/style') + '</style></head><body>' +
+      (p[pre + 'Html'] || '') +
       (needJq ? '<script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>' : '') +
       (js ? '<script>' + js.replace(/<\/script/gi, '<\\/script') + '<\/script>' : '') + '</body></html>';
   }
-  function answerHtml(p) {
-    var tabs = codeTabs(p), run = canRun(p);
+  function codeBox(p, pre, label) {
+    var tabs = codeTabs(p, pre), run = canRun(p, pre);
+    if (!tabs.length && !run) return '';
     var tabBtns = $.map(tabs, function (l, i) {
       return '<button type="button" role="tab" class="ctab' + (i === 0 ? ' is-on' : '') + '" aria-selected="' + (i === 0) + '" data-pane="' + l.k + '">' + l.name + '</button>';
     }).join('') + (run ? '<button type="button" role="tab" class="ctab ctab--run' + (tabs.length ? '' : ' is-on') + '" aria-selected="' + !tabs.length + '" data-pane="run">▶ 결과</button>' : '');
     var panes = $.map(tabs, function (l, i) {
       return '<div class="cpane" data-pane="' + l.k + '"' + (i === 0 ? '' : ' hidden') + '>' + codeBlock(p[l.k], l.prism) + '</div>';
-    }).join('') + (run ? '<div class="cpane cpane--run" data-pane="run"' + (tabs.length ? ' hidden' : '') + '><iframe class="crun" title="정답 결과 화면" sandbox="allow-scripts" loading="lazy"></iframe></div>' : '');
+    }).join('') + (run ? '<div class="cpane cpane--run" data-pane="run"' + (tabs.length ? ' hidden' : '') + '><iframe class="crun" title="' + label + ' 결과 화면" sandbox="allow-scripts" loading="lazy"></iframe></div>' : '');
+    return '<div class="codebox" data-pre="' + pre + '">' +
+      '<div class="codebox__bar"><div class="codebox__tabs" role="tablist" aria-label="' + label + '">' + tabBtns + '</div>' +
+        '<button type="button" class="codebox__btn js-copy"' + (tabs.length ? '' : ' hidden') + '>복사</button></div>' +
+      '<div class="codebox__body">' + panes + '</div>' +
+      '<button type="button" class="codebox__more js-more" hidden>전체 펼치기 ↓</button>' +
+    '</div>';
+  }
+  function answerHtml(p) {
     return '<section class="answer" aria-label="정답">' +
       '<button type="button" class="answer__toggle js-answer" aria-expanded="false" aria-controls="answerBody">' +
         '<span class="answer__q">먼저 스스로 풀어 보셨나요?</span><b>정답 보기</b><i aria-hidden="true">+</i></button>' +
       '<div class="answer__body" id="answerBody" hidden>' +
-        (tabs.length || run ? '<div class="codebox">' +
-          '<div class="codebox__bar"><div class="codebox__tabs" role="tablist" aria-label="정답 코드">' + tabBtns + '</div>' +
-            '<button type="button" class="codebox__btn js-copy">복사</button></div>' +
-          '<div class="codebox__body">' + panes + '</div>' +
-          '<button type="button" class="codebox__more js-more" hidden>전체 펼치기 ↓</button>' +
-        '</div>' : '') +
-        (p.answerUrl ? '<a class="post__ext post__ext--file" href="' + CA.esc(p.answerUrl) + '" download="' + CA.esc(p.answerName) + '"><span>정답 파일</span><b>' + CA.esc(p.answerName) + ' · ' + CA.fmtSize(p.answerSize) + '</b><i aria-hidden="true">↓</i></a>' : '') +
+        codeBox(p, 'answer', '정답 코드') +
+        (p.answerUrl ? '<a class="post__ext post__ext--file" ' + CA.dlAttrs(p.answerUrl, p.answerName) + '><span>정답 파일</span><b>' + CA.esc(p.answerName) + ' · ' + CA.fmtSize(p.answerSize) + '</b><i aria-hidden="true">↓</i></a>' : '') +
       '</div></section>';
   }
-  function checkMore() {
-    var $b = $('.codebox__body'), $pane = $b.find('.cpane:not([hidden])');
+  function fillRun($box) {
+    var $f = $box.find('.crun');
+    if ($f.length && !$f.attr('srcdoc')) $f.attr('srcdoc', runDoc(find(currentId), $box.data('pre')));
+  }
+  function checkMore($box) {
+    var $b = $box.find('.codebox__body'), $pane = $b.find('.cpane:not([hidden])');
     var tall = $pane.length && !$pane.hasClass('cpane--run') && $pane[0].scrollHeight > 460;
-    $('.js-more').prop('hidden', !tall || $b.hasClass('is-full'));
+    $box.find('.js-more').prop('hidden', !tall || $b.hasClass('is-full'));
   }
   $view.on('click', '.js-answer', function () {
     var open = $(this).attr('aria-expanded') !== 'true';
     $(this).attr('aria-expanded', open).find('b').text(open ? '정답 접기' : '정답 보기').end().find('i').text(open ? '−' : '+');
     $('#answerBody').prop('hidden', !open);
-    if (open) { var $f = $('.crun'); if ($f.length && !$f.attr('srcdoc')) $f.attr('srcdoc', runDoc(find(currentId))); checkMore(); }
+    if (open) $('#answerBody .codebox').each(function () { if ($(this).find('.cpane--run:not([hidden])').length) fillRun($(this)); checkMore($(this)); });
   });
   $view.on('click', '.ctab', function () {
-    var pane = $(this).data('pane');
+    var $box = $(this).closest('.codebox'), pane = $(this).data('pane');
     $(this).addClass('is-on').attr('aria-selected', true).siblings().removeClass('is-on').attr('aria-selected', false);
-    $('.cpane').each(function () { this.hidden = $(this).data('pane') !== pane; });
-    $('.js-copy').prop('hidden', pane === 'run');
-    checkMore();
+    $box.find('.cpane').each(function () { this.hidden = $(this).data('pane') !== pane; });
+    $box.find('.js-copy').prop('hidden', pane === 'run');
+    if (pane === 'run') fillRun($box);
+    checkMore($box);
   });
-  $view.on('click', '.js-more', function () { $('.codebox__body').addClass('is-full'); $(this).prop('hidden', true); });
+  $view.on('click', '.js-more', function () { $(this).closest('.codebox').find('.codebox__body').addClass('is-full'); $(this).prop('hidden', true); });
   $view.on('click', '.js-copy', function () {
-    var pane = $('.ctab.is-on').data('pane'), p = find(currentId), txt = p && p[pane] || '', $b = $(this);
+    var $box = $(this).closest('.codebox'), pane = $box.find('.ctab.is-on').data('pane'), p = find(currentId), txt = p && p[pane] || '', $b = $(this);
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () {
       $b.text('복사됨 ✓'); setTimeout(function () { $b.text('복사'); }, 1500);
     }, function () { CA.toast('코드를 드래그해서 직접 복사해 주세요.'); });
@@ -173,15 +189,15 @@ $(function () {
     if (!CA.requireAdmin()) return;
     var p = find(currentId);
     if (!p || !window.confirm('"' + p.title + '" 글을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
-    if (CA.save(KEY, $.grep(all(), function (x) { return x.id !== p.id; }))) location.href = listUrl(p);
+    if (CA.save(KEY, $.grep(all(), function (x) { return x.id !== p.id; }))) {
+      Promise.all([CA.removeAttach(p.fileUrl), CA.removeAttach(p.answerUrl)]).then(function () { location.href = listUrl(p); });
+    }
   });
   // 결과 미리보기 (수업자료)
   $view.on('click', '.js-preview', function () {
     var p = find(currentId); if (!p) return;
     if (p.preview) { window.open(p.preview, '_blank', 'noopener'); return; }
-    fetch(p.fileUrl).then(function (r) { return r.text(); }).then(function (txt) {
-      window.open(URL.createObjectURL(new Blob([txt], { type: 'text/html' })), '_blank', 'noopener');
-    });
+    CA.previewFile(p.fileUrl);
   });
   // 잠긴 기수 열기
   $view.on('submit', '#unlockForm', function (e) {
@@ -217,11 +233,13 @@ $(function () {
     }
     $('input[name=ecat][value=' + c + ']').prop('checked', true);
     $('#editorTitle').val(p ? p.title : '');
+    if (CODE_PRE) {
+      $('#editorCodeHtml').val(p ? p[CODE_PRE + 'Html'] || (IS_DRILL && !p.answerCss && !p.answerJs ? p.answer || '' : '') : '');
+      $('#editorCodeCss').val(p ? p[CODE_PRE + 'Css'] || '' : '');
+      $('#editorCodeJs').val(p ? p[CODE_PRE + 'Js'] || '' : '');
+    }
     if (IS_DRILL) {
       // 예전 한 칸짜리 정답은 HTML 칸으로 옮겨 준다
-      $('#editorAnswerHtml').val(p ? p.answerHtml || (!p.answerCss && !p.answerJs ? p.answer || '' : '') : '');
-      $('#editorAnswerCss').val(p ? p.answerCss || '' : '');
-      $('#editorAnswerJs').val(p ? p.answerJs || '' : '');
       $('#editorAnswerFile').val('');
       $('#editorAnswerHint').text(p && p.answerName ? '지금 파일: ' + p.answerName + ' — 새 파일을 고르면 바뀌어요.' : '');
     }
@@ -342,13 +360,13 @@ $(function () {
     if (!title) { $msg.text('제목을 입력하세요.'); $('#editorTitle').trigger('focus'); return; }
     if (!text && !hasImg) { $msg.text('본문을 입력하세요.'); body.focus(); return; }
     if (urlRaw && !url) { $msg.text('링크는 http:// 또는 https:// 로 시작해야 해요.'); $('#editorUrl').trigger('focus'); return; }
-    if (file && file.size > CA.MAX_FILE) { $msg.text('첨부파일이 3MB를 넘어요. (' + CA.fmtSize(file.size) + ')'); return; }
+    if (file && file.size > CA.MAX_ATTACH) { $msg.text('첨부파일이 50MB를 넘어요. (' + CA.fmtSize(file.size) + ')'); return; }
     var preview = IS_CLASS ? $.trim($('#editorPreview').val()) : '';
     if (preview && /^\s*javascript:/i.test(preview)) { $msg.text('미리보기 주소를 확인하세요.'); return; }
     if (IS_CLASS && !/^\d{4}-\d{2}-\d{2}$/.test($('#editorDate').val())) { $msg.text('수업일을 선택하세요.'); $('#editorDate').trigger('focus'); return; }
 
     var aFile = IS_DRILL ? $('#editorAnswerFile')[0].files[0] : null;
-    if (aFile && aFile.size > CA.MAX_FILE) { $msg.text('정답 파일이 3MB를 넘어요. (' + CA.fmtSize(aFile.size) + ')'); return; }
+    if (aFile && aFile.size > CA.MAX_ATTACH) { $msg.text('정답 파일이 50MB를 넘어요. (' + CA.fmtSize(aFile.size) + ')'); return; }
     var old = editing;
     var data = $.extend({}, old || {}, {
       id: old ? old.id : CA.uid(), cats: [$('input[name=ecat]:checked').val()], title: title, body: html, url: url,
@@ -357,16 +375,20 @@ $(function () {
     });
     if (IS_CLASS) { data.cohort = $('#editorCohort').val(); data.preview = preview; }
     if (IS_DRILL) {
-      data.answerHtml = $('#editorAnswerHtml').val().replace(/\s+$/, '');
-      data.answerCss = $('#editorAnswerCss').val().replace(/\s+$/, '');
-      data.answerJs = $('#editorAnswerJs').val().replace(/\s+$/, '');
       delete data.answer;
+    }
+    if (CODE_PRE) {
+      data[CODE_PRE + 'Html'] = $('#editorCodeHtml').val().replace(/\s+$/, '');
+      data[CODE_PRE + 'Css'] = $('#editorCodeCss').val().replace(/\s+$/, '');
+      data[CODE_PRE + 'Js'] = $('#editorCodeJs').val().replace(/\s+$/, '');
     }
     if (/<img/i.test(html)) delete data.thumb; // 본문에 사진이 있으면 첫 사진이 대표 이미지
     var $btn = $(this).prop('disabled', true);
-    $.when(file ? CA.readFile(file) : null, aFile ? CA.readFile(aFile) : null).done(function (fileUrl, aUrl) {
-      if (fileUrl) { data.fileUrl = fileUrl; data.fileName = file.name; data.fileSize = file.size; }
-      if (aUrl) { data.answerUrl = aUrl; data.answerName = aFile.name; data.answerSize = aFile.size; }
+    // 첨부파일은 IndexedDB 에 저장하고 글에는 'idb:키' 만 남긴다 (새 파일로 바꾸면 예전 파일은 지움)
+    Promise.all([file ? CA.saveAttach(file) : null, aFile ? CA.saveAttach(aFile) : null]).then(function (r) {
+      var fileUrl = r[0], aUrl = r[1];
+      if (fileUrl) { if (old) CA.removeAttach(old.fileUrl); data.fileUrl = fileUrl; data.fileName = file.name; data.fileSize = file.size; }
+      if (aUrl) { if (old) CA.removeAttach(old.answerUrl); data.answerUrl = aUrl; data.answerName = aFile.name; data.answerSize = aFile.size; }
       var list = all();
       if (old) list = $.map(list, function (x) { return x.id === old.id ? data : x; });
       else list.unshift(data);
@@ -376,10 +398,12 @@ $(function () {
         renderView(); window.scrollTo(0, 0);
         CA.toast(old ? '수정했어요.' : '발행했어요.');
       } else {
-        $msg.text('저장하지 못했어요. 사진 수를 줄이거나 다른 글의 사진을 정리해 주세요.');
+        $msg.text('저장하지 못했어요. 본문 사진 수를 줄이거나 다른 글의 사진을 정리해 주세요.');
+        if (fileUrl) CA.removeAttach(fileUrl);
+        if (aUrl) CA.removeAttach(aUrl);
       }
-    }).fail(function () { $msg.text('첨부파일을 읽지 못했어요.'); })
-      .always(function () { $btn.prop('disabled', false); });
+    }).catch(function () { $msg.text('첨부파일을 저장하지 못했어요. 브라우저 저장 공간이 부족하거나 시크릿 창일 수 있어요.'); })
+      .then(function () { $btn.prop('disabled', false); });
   });
 
   /* =========================================================

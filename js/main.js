@@ -140,9 +140,7 @@ $(function () {
     var id = $(this).data('id'), p = $.grep(CA.posts(), function (x) { return x.id === id; })[0];
     if (!p) return;
     if (p.preview) { window.open(p.preview, '_blank', 'noopener'); return; }
-    fetch(p.fileUrl).then(function (r) { return r.text(); }).then(function (txt) {
-      window.open(URL.createObjectURL(new Blob([txt], { type: 'text/html' })), '_blank', 'noopener');
-    });
+    CA.previewFile(p.fileUrl);
   });
 
   /* =========================================================

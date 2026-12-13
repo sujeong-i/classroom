@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body class="page-sub page-post" data-kind="open">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -108,9 +108,10 @@
           <label class="field"><span>목록에 보일 요약 (비우면 본문 앞부분)</span><textarea id="editorDesc" maxlength="160"></textarea></label>
           <div class="field__row">
             <label class="field"><span>원문 · 참고 링크 (선택)</span><input type="url" id="editorUrl" placeholder="https://"></label>
-            <label class="field"><span>첨부파일 (선택, 3MB까지)</span><input type="file" id="editorFile"><small class="field__hint" id="editorFileHint"></small></label>
+            <label class="field"><span>첨부파일 (선택, 50MB까지)</span><input type="file" id="editorFile"><small class="field__hint" id="editorFileHint"></small></label>
           </div>
         </div>
+
 
         <p class="modal__msg" id="editorMsg" role="alert"></p>
         <p class="editor__usage" id="editorUsage"></p>
@@ -155,8 +156,8 @@
   <p class="admin-badge admin-only">관리자 모드 <button type="button" class="js-admin">로그아웃</button></p>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-  <script src="js/data.js?v=12"></script>
-  <script src="js/common.js?v=12"></script>
-  <script src="js/post.js?v=12"></script>
+  <script src="js/data.js?v=13"></script>
+  <script src="js/common.js?v=13"></script>
+  <script src="js/post.js?v=13"></script>
 </body>
 </html>
