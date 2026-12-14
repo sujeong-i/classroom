@@ -12,6 +12,7 @@ $(function () {
   var KIND = $('body').data('board');            // class | open | drill
   var isClass = KIND === 'class', isDrill = KIND === 'drill';
   var KEY = isClass ? 'ca2_posts' : isDrill ? 'ca2_drill' : 'ca2_open';
+  var KIND = isClass ? 'posts' : isDrill ? 'drills' : 'open';   // CA.store 에 넘기는 목록 이름
   var getAll = isClass ? CA.posts : isDrill ? CA.drills : CA.openPosts;
   var CATS = isClass ? CA.CLASS_CATS : isDrill ? CA.DRILL_CATS : CA.OPEN_CATS;
   var DRILL_ROW = { url: CA.problemUrl, dlabel: '등록일', none: '문제 파일 없음' };
@@ -69,7 +70,7 @@ $(function () {
     if (list.length < 2) { CA.toast('기수는 하나 이상 있어야 해요.'); return; }
     if ($.grep(CA.posts(), function (p) { return p.cohort === id; }).length) { CA.toast(name + '에 자료가 있어서 삭제할 수 없어요. 자료를 먼저 지워 주세요.'); return; }
     if (!window.confirm(name + '을(를) 삭제할까요?')) return;
-    if (CA.save('ca2_cohorts', $.grep(list, function (c) { return c.id !== id; }))) {
+    if (CA.store('cohorts', $.grep(list, function (c) { return c.id !== id; }))) {
       if (cohort === id) cohort = CA.currentCohort();
       setUrl(); renderCohorts(); render(); CA.toast('삭제했어요.');
     }
@@ -106,7 +107,7 @@ $(function () {
       } else {
         list.push({ id: newId, name: name, pwHash: hash });
       }
-      if (CA.save('ca2_cohorts', list)) {
+      if (CA.store('cohorts', list)) {
         CA.closeModal($('#cohortModal'));
         cohort = CA.currentCohort(newId); setUrl(); renderCohorts(); render();
         CA.toast(id ? name + ' 정보를 바꿨어요.' : name + '을(를) 추가했어요.');
@@ -224,7 +225,7 @@ $(function () {
     if (!CA.requireAdmin()) return;
     var id = $(this).data('id'), p = find(id);
     if (!p || !window.confirm('"' + p.title + '" 자료를 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
-    if (CA.save(KEY, $.grep(getAll(), function (x) { return x.id !== id; }))) { renderCohorts(); render(); CA.toast('삭제했어요.'); }
+    if (CA.store(KIND, $.grep(getAll(), function (x) { return x.id !== id; }))) { renderCohorts(); render(); CA.toast('삭제했어요.'); }
   });
 
   $form.on('submit', function (e) {
@@ -259,7 +260,7 @@ $(function () {
       var posts = getAll();
       if (old) posts = $.map(posts, function (x) { return x.id === id ? data : x; });
       else posts.unshift(data);
-      if (CA.save(KEY, posts)) {
+      if (CA.store(KIND, posts)) {
         CA.closeModal($('#postModal'));
         if (isClass && data.cohort !== cohort) { cohort = CA.currentCohort(data.cohort); setUrl(); }
         renderCohorts(); render(); CA.toast(old ? '수정했어요.' : '올렸어요.');

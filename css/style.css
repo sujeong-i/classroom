@@ -2366,6 +2366,94 @@ a:hover .thumb code, a:hover .thumb img {
   color: #1C1C1C;
 }
 
+.admin-badge__gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(242, 237, 228, 0.4);
+}
+.is-on .admin-badge__dot {
+  background: #C6F432;
+}
+
+.admin-badge__n:empty {
+  display: none;
+}
+
+.admin-badge__n {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #FF6B2C;
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+#ghModal .modal__desc {
+  line-height: 1.7;
+}
+
+.ghok {
+  color: #12B886;
+}
+
+.ghbox {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(28, 28, 28, 0.04);
+}
+.ghbox ul {
+  margin: 8px 0 14px;
+  padding-left: 1.2em;
+  list-style: disc;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.ghbox__h {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ghbox__h b {
+  color: #B33500;
+}
+
+.ghbox__s {
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(28, 28, 28, 0.6);
+}
+
+.ghnote {
+  margin-top: 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(28, 28, 28, 0.55);
+}
+
+.ghlink {
+  margin-top: 10px;
+  font-size: 13px;
+  text-decoration: underline;
+  color: rgba(28, 28, 28, 0.6);
+}
+.ghlink:hover {
+  color: #1C1C1C;
+}
+.ghlink[hidden] {
+  display: none;
+}
+
 .modal__box--wide {
   max-width: 640px;
   max-height: calc(100vh - 40px);

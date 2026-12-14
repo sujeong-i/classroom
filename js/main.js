@@ -196,7 +196,7 @@ $(function () {
     var id = $(this).data('id'), refs = CA.refs();
     var r = $.grep(refs, function (x) { return x.id === id; })[0];
     if (!r || !window.confirm('"' + r.name + '" 레퍼런스를 삭제할까요?')) return;
-    if (CA.save('ca2_refs', $.grep(refs, function (x) { return x.id !== id; }))) { renderRefs(); renderCounts(); CA.toast('삭제했어요.'); }
+    if (CA.store('refs', $.grep(refs, function (x) { return x.id !== id; }))) { renderRefs(); renderCounts(); CA.toast('삭제했어요.'); }
   });
   $refForm.on('submit', function (e) {
     e.preventDefault();
@@ -209,7 +209,7 @@ $(function () {
     var data = { id: id || CA.uid(), cat: $f.find('[name=cat]:checked').val(), name: name, url: url, memo: $.trim(fv('memo').val()) };
     if (id) refs = $.map(refs, function (x) { return x.id === id ? data : x; });
     else refs.unshift(data);
-    if (CA.save('ca2_refs', refs)) {
+    if (CA.store('refs', refs)) {
       CA.closeModal($('#refModal')); renderRefs(); renderCounts();
       CA.toast(id ? '수정했어요.' : '추가했어요.');
     }

@@ -41,9 +41,79 @@
     try { localStorage.setItem(key, JSON.stringify(val)); return true; }
     catch (e) { CA.toast('브라우저 저장 공간이 부족해요. 파일 용량을 줄여 주세요.'); return false; }
   };
+  /* ---------- 게시 데이터 (GitHub 발행) ----------
+   * 모두에게 보이는 글   : data/content.js (window.SITE_CONTENT) — 관리자가 [발행]하면 GitHub 저장소에 저장된다
+   * 이 브라우저의 변경분 : localStorage (아직 안 올렸거나, 올렸지만 사이트에 반영되기 전인 글)
+   * 화면에는 둘을 합쳐 보여 주고, 사이트에 반영이 끝난 변경분은 브라우저에서 지운다.
+   * content.js 가 없으면(처음) data.js 의 기본 글을 쓴다.
+   */
+  CA.KINDS = { posts: 'ca2_posts', open: 'ca2_open', drills: 'ca2_drill', cohorts: 'ca2_cohorts', refs: 'ca2_refs' };
+  var META = { _ts: 1, _pubTs: 1, _pubAt: 1 }, KEEP_MS = 20 * 60 * 1000;   // 발행 후 사이트 반영을 기다리는 시간
+  function clone(v) { return JSON.parse(JSON.stringify(v == null ? null : v)); }
+  function bare(o) { var r = {}; for (var k in o) if (!META[k]) r[k] = o[k]; return JSON.stringify(r); }
+  CA.remoteList = function (kind) {
+    var C = window.SITE_CONTENT;
+    return clone(C && C[kind] ? C[kind] : (window.SITE_DATA[kind] || []));
+  };
+  CA.gone = function () { return CA.load('ca2_gone', {}); };
+  // 합친 목록 (화면용)
+  CA.list = function (kind) {
+    var key = CA.KINDS[kind], remote = CA.remoteList(kind), local = CA.load(key, null), gone = CA.gone()[kind] || {};
+    var rmap = {}, out, keep = [], pruned = false, now = Date.now(), goneAll = CA.gone(), goneDirty = false;
+    $.each(remote, function (_, r) { rmap[r.id] = r; });
+    // 지운 글: 사이트에서도 사라졌으면 기록 정리
+    $.each(gone, function (id) { if (!rmap[id]) { delete goneAll[kind][id]; goneDirty = true; } });
+    out = $.grep(remote, function (r) { return !gone[r.id]; });
+    if (!local) { if (goneDirty) CA.save('ca2_gone', goneAll); return out; }
+    var fresh = [];
+    $.each(local, function (_, l) {
+      var r = rmap[l.id];
+      if (r) {
+        var newer = l._ts ? (!r._ts || l._ts > r._ts) : bare(l) !== bare(r);
+        if (newer) { out = $.map(out, function (x) { return x.id === l.id ? l : x; }); keep.push(l); }
+        else { pruned = true; dropFiles(l, r); }                       // 사이트에 반영 끝 → 브라우저 변경분 정리
+      } else if (l._pubAt && now - l._pubAt > KEEP_MS) {
+        pruned = true;                                                  // 올렸는데 사이트에 없음 = 다른 곳에서 지움
+      } else { fresh.push(l); keep.push(l); }
+    });
+    out = kind === 'cohorts' || kind === 'refs' ? out.concat(fresh) : fresh.concat(out);
+    if (pruned) CA.save(key, keep);
+    if (goneDirty) CA.save('ca2_gone', goneAll);
+    return out;
+  };
+  // 사이트에 반영된 글의 브라우저 첨부파일(IndexedDB)은 지운다
+  function dropFiles(l, r) {
+    $.each(['fileUrl', 'answerUrl'], function (_, k) { if (CA.isIdb && CA.isIdb(l[k]) && l[k] !== r[k]) CA.removeAttach(l[k]); });
+  }
+  // 목록 저장: 바뀐 글 · 지운 글만 골라 브라우저에 기록하고, GitHub 에 연결돼 있으면 발행
+  CA.store = function (kind, list) {
+    var key = CA.KINDS[kind], cur = CA.list(kind), cmap = {}, nmap = {}, now = Date.now();
+    var local = CA.load(key, []), lmap = {}, goneAll = CA.gone(), changed = 0;
+    $.each(cur, function (_, x) { cmap[x.id] = x; });
+    $.each(local, function (i, x) { lmap[x.id] = i; });
+    goneAll[kind] = goneAll[kind] || {};
+    $.each(list, function (_, x) {
+      nmap[x.id] = 1;
+      if (cmap[x.id] && bare(cmap[x.id]) === bare(x)) return;
+      var item = clone(x); item._ts = now; delete item._pubTs; delete item._pubAt; changed++;
+      if (lmap[x.id] != null) local[lmap[x.id]] = item; else local.push(item);
+      delete goneAll[kind][x.id];
+    });
+    $.each(cur, function (_, x) {
+      if (nmap[x.id]) return;
+      changed++;
+      local = $.grep(local, function (l) { return l.id !== x.id; });
+      if ($.grep(CA.remoteList(kind), function (r) { return r.id === x.id; }).length) goneAll[kind][x.id] = { ts: now };
+    });
+    if (!changed) return true;
+    if (!CA.save(key, local) || !CA.save('ca2_gone', goneAll)) return false;
+    $(document).trigger('ca:stored', [kind]);
+    return true;
+  };
+
   /* 기수 */
   CA.cohorts = function () {
-    var def = window.SITE_DATA.cohorts, c = CA.load('ca2_cohorts', def);
+    var def = window.SITE_DATA.cohorts, c = CA.list('cohorts');
     if (!c.length) c = JSON.parse(JSON.stringify(def));
     // 예전에 저장된 기수에 비밀번호가 없으면 기본값(data.js)을 이어받는다
     return $.map(c, function (x) {
@@ -94,7 +164,7 @@
   /* 수업자료 (기수별) · 오픈 자료 (전체 공개) */
   CA.posts = function () {
     var first = CA.cohorts()[0].id;
-    return $.map(CA.load('ca2_posts', window.SITE_DATA.posts), function (p) {
+    return $.map(CA.list('posts'), function (p) {
       p.cohort = p.cohort || first;
       // 예전 분류(html · css) → HTML/CSS
       var c = $.map(p.cats || [], function (x) { return x === 'html' || x === 'css' ? 'web' : x; });
@@ -103,11 +173,11 @@
       return p;
     });
   };
-  CA.openPosts = function () { return CA.load('ca2_open', window.SITE_DATA.open); };
+  CA.openPosts = function () { return CA.list('open'); };
   /* 연습문제 (기수 구분 없음) */
-  CA.drills = function () { return CA.load('ca2_drill', window.SITE_DATA.drills || []); };
+  CA.drills = function () { return CA.list('drills'); };
   CA.problemUrl = function (id) { return 'problem.html?id=' + encodeURIComponent(id); };
-  CA.refs = function () { return CA.load('ca2_refs', window.SITE_DATA.refs); };
+  CA.refs = function () { return CA.list('refs'); };
   CA.hasCat = function (p, c) { return c === 'all' || $.inArray(c, p.cats || []) > -1; };
 
   /* ---------- 썸네일 · 태그 HTML (메인 · 자료실 공용) ---------- */
@@ -181,7 +251,7 @@
   var ALLOW = { P: 1, BR: 1, H2: 1, H3: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, S: 1, STRIKE: 1, BLOCKQUOTE: 1,
                 UL: 1, OL: 1, LI: 1, A: 1, IMG: 1, HR: 1, FIGURE: 1, FIGCAPTION: 1, DIV: 1, SPAN: 1, FONT: 1 };
   var DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, SVG: 1, MATH: 1 };
-  function safeImg(src) { return /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src) || /^https?:\/\//i.test(src) || /^(files|images)\//.test(src); }
+  function safeImg(src) { return /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src) || /^https?:\/\//i.test(src) || /^(files|images|uploads)\//.test(src); }
   var BLOCK = { DIV: 1, P: 1, H2: 1, H3: 1, BLOCKQUOTE: 1, UL: 1, OL: 1, LI: 1, FIGURE: 1, FIGCAPTION: 1 };
   // 코드 편집기(VS Code 등)에서 복사한 글인지: 줄바꿈 유지(white-space: pre) 또는 고정폭 글꼴
   CA.isCodePaste = function (html) { return /white-space:\s*pre|font-family:[^;"]*(consolas|monospace|courier|menlo|d2coding)/i.test(html || ''); };

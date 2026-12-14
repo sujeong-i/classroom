@@ -97,3 +97,15 @@ index.html을 더블클릭해서 열어도 동작한다.
 - 예시 문제 2개가 js/data.js 의 drills 에 들어 있다.
 - 정답 보기: HTML · CSS · JS 탭(빈 칸은 숨김) + 줄 번호 + 색 구분(Prism, cdnjs) + [▶ 결과](세 칸을 합쳐 sandbox iframe 에서 실행, jQuery 코드면 jQuery 자동 포함) + 복사 + 긴 코드는 [전체 펼치기].
 - 관리자 정답 칸은 HTML / CSS / JS 세 칸(answerHtml · answerCss · answerJs). 예전 한 칸 정답(answer)은 '코드' 탭으로 보이고, 수정하면 HTML 칸으로 옮겨진다.
+
+## GitHub 발행 (모든 기기에서 같은 글 보기)
+
+관리자 화면에서 쓴 글 · 본문 사진 · 첨부파일을 GitHub 저장소에 바로 저장해요. 1~2분 뒤 GitHub Pages 에 반영되어 학생 · 다른 컴퓨터 · 휴대폰에서 모두 보여요.
+
+- 저장 위치: `data/content.js` (글 목록, 자동 생성 — 직접 고치지 않기), `uploads/<종류>/<글id>/` (사진 · 첨부)
+- 연결: 관리자 로그인 → 화면 아래 관리자 배지의 **[GitHub]** → 토큰 붙여 넣기 → 연결하기
+  - 토큰: GitHub → Settings → Developer settings → Fine-grained tokens, 저장소 `classroom` 하나, 권한 Contents: Read and write
+  - 토큰은 그 브라우저(localStorage `ca2_gh`)에만 저장돼요. 코드 · 저장소에 넣지 않아요. 공용 컴퓨터에서는 [연결 끊기]
+- 배지의 주황 숫자 = 아직 안 올린 변경. 연결 안 된 브라우저에서 쓴 글은 그 브라우저에만 있다가, 연결 후 [지금 모두 올리기]로 올라가요.
+- ⚠ 사이트가 저장소에 직접 커밋하므로, VS Code 에서 코드를 올리기 전에 **먼저 끌어오기(Pull / 동기화)** 하세요.
+- ⚠ 저장소가 공개라 `data/content.js` · `uploads/` 는 누구나 열어 볼 수 있어요. 개인정보(훈련생 명단 · 출결)는 글에 넣지 않기. 출결은 지금처럼 브라우저에만 저장돼요.

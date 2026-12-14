@@ -14,6 +14,7 @@ $(function () {
   var KIND = $('body').data('kind');            // class | open | drill
   var IS_CLASS = KIND === 'class', IS_DRILL = KIND === 'drill';
   var KEY = IS_CLASS ? 'ca2_posts' : IS_DRILL ? 'ca2_drill' : 'ca2_open';
+  var KIND = IS_CLASS ? 'posts' : IS_DRILL ? 'drills' : 'open';   // CA.store 에 넘기는 목록 이름
   var CATS = IS_CLASS ? CA.CLASS_CATS : IS_DRILL ? CA.DRILL_CATS : CA.OPEN_CATS;
   var LIST_NAME = IS_CLASS ? '수업자료' : IS_DRILL ? '연습문제' : '오픈 자료';
   var PAGE = IS_CLASS ? 'lesson.html' : IS_DRILL ? 'problem.html' : 'post.html';
@@ -189,8 +190,8 @@ $(function () {
     if (!CA.requireAdmin()) return;
     var p = find(currentId);
     if (!p || !window.confirm('"' + p.title + '" 글을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
-    if (CA.save(KEY, $.grep(all(), function (x) { return x.id !== p.id; }))) {
-      Promise.all([CA.removeAttach(p.fileUrl), CA.removeAttach(p.answerUrl)]).then(function () { location.href = listUrl(p); });
+    if (CA.store(KIND, $.grep(all(), function (x) { return x.id !== p.id; }))) {
+      Promise.all([CA.removeAttach(p.fileUrl), CA.removeAttach(p.answerUrl), CA.gh ? CA.gh.wait() : null]).then(function () { location.href = listUrl(p); });
     }
   });
   // 결과 미리보기 (수업자료)
@@ -521,7 +522,7 @@ $(function () {
       var list = all();
       if (old) list = $.map(list, function (x) { return x.id === old.id ? data : x; });
       else list.unshift(data);
-      if (CA.save(KEY, list)) {
+      if (CA.store(KIND, list)) {
         dirty = false; editing = null; currentId = data.id;
         history.replaceState(null, '', urlOf(data.id));
         renderView(); window.scrollTo(0, 0);

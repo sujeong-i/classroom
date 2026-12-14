@@ -42,6 +42,23 @@
   &::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: $c-tool; }
   button { height: 32px; padding: 0 14px; border-radius: 999px; background: rgba($c-on-dark, .12); font-size: 13px; font-weight: 600; &:hover { background: $c-tool; color: $c-ink; } }
 }
+// GitHub 발행 버튼 — 회색 점: 연결 안 됨 / 연두 점: 연결됨 / 주황 숫자: 아직 안 올린 변경
+.admin-badge__gh { display: inline-flex; align-items: center; gap: 6px; }
+.admin-badge__dot { width: 7px; height: 7px; border-radius: 50%; background: rgba($c-on-dark, .4);
+  .is-on & { background: $c-tool; } }
+.admin-badge__n:empty { display: none; }
+.admin-badge__n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #FF6B2C; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+
+// GitHub 발행 창
+#ghModal .modal__desc { line-height: 1.7; }
+.ghok { color: #12B886; }
+.ghbox { margin-top: 20px; padding: 16px 18px; border-radius: $radius-sm; background: rgba($c-ink, .04);
+  ul { margin: 8px 0 14px; padding-left: 1.2em; list-style: disc; font-size: 14px; line-height: 1.8; }
+}
+.ghbox__h { font-size: 14px; font-weight: 600; b { color: #B33500; } }
+.ghbox__s { margin-top: 6px; font-size: 13px; color: rgba($c-ink, .6); }
+.ghnote { margin-top: 16px; font-size: 12px; line-height: 1.6; color: rgba($c-ink, .55); }
+.ghlink { margin-top: 10px; font-size: 13px; text-decoration: underline; color: rgba($c-ink, .6); &:hover { color: $c-ink; } &[hidden] { display: none; } }
 
 // ---------- 글쓰기 · 수정 폼 (모달 안) ----------
 .modal__box--wide { max-width: 640px; max-height: calc(100vh - 40px); overflow-y: auto; }
