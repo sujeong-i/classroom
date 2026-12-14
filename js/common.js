@@ -200,7 +200,7 @@
         if (!ALLOW[tag]) { $(this).replaceWith(this.childNodes); return; }
         var keep = {};
         if (tag === 'A') { var h = CA.safeUrl(this.getAttribute('href')); if (h) { keep.href = h; keep.target = '_blank'; keep.rel = 'noopener noreferrer'; } }
-        if (tag === 'IMG') { var s = this.getAttribute('src') || ''; if (!safeImg(s)) { this.parentNode.removeChild(this); return; } keep.src = s; keep.alt = this.getAttribute('alt') || ''; }
+        if (tag === 'IMG') { var s = this.getAttribute('src') || ''; if (!safeImg(s)) { this.parentNode.removeChild(this); return; } keep.src = s; keep.alt = this.getAttribute('alt') || ''; var ia = /\bimg-(left|center|right)\b/.exec(this.className); if (ia) keep['class'] = ia[0]; }
         if (tag === 'FONT' && /^#[0-9a-f]{3,6}$/i.test(this.getAttribute('color') || '')) keep.style = 'color:' + this.getAttribute('color');
         var st = this.getAttribute('style') || '', out = [];
         var al = /text-align:\s*(left|center|right)/i.exec(st); if (al) out.push('text-align:' + al[1].toLowerCase());

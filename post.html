@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Nanum+Pen+Script&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body class="page-sub page-post" data-kind="open">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -83,8 +83,9 @@
               <button type="button" class="ebar__color" data-cmd="foreColor" data-val="#D6336C" style="--c:#D6336C" title="분홍" aria-label="글자색 분홍"></button>
             </div>
             <span class="ebar__sep" aria-hidden="true"></span>
-            <button type="button" class="ebar__btn" data-cmd="justifyLeft" data-val="" title="왼쪽 정렬" aria-label="왼쪽 정렬">⟸</button>
-            <button type="button" class="ebar__btn" data-cmd="justifyCenter" data-val="" title="가운데 정렬" aria-label="가운데 정렬">≡</button>
+            <button type="button" class="ebar__btn" data-cmd="justifyLeft" data-val="" title="왼쪽 정렬 (사진을 고르면 사진 배치)" aria-label="왼쪽 정렬 (사진을 고르면 사진 배치)">⟸</button>
+            <button type="button" class="ebar__btn" data-cmd="justifyCenter" data-val="" title="가운데 정렬 (사진을 고르면 사진 배치)" aria-label="가운데 정렬 (사진을 고르면 사진 배치)">≡</button>
+            <button type="button" class="ebar__btn" data-cmd="justifyRight" data-val="" title="오른쪽 정렬 (사진을 고르면 사진 배치)" aria-label="오른쪽 정렬 (사진을 고르면 사진 배치)">⟹</button>
             <span class="ebar__sep" aria-hidden="true"></span>
             <button type="button" class="ebar__btn" data-cmd="insertUnorderedList" data-val="" title="글머리 목록" aria-label="글머리 목록">•</button>
             <button type="button" class="ebar__btn" data-cmd="insertOrderedList" data-val="" title="번호 목록" aria-label="번호 목록">1.</button>
@@ -97,8 +98,17 @@
             <button type="button" class="ebar__btn" data-cmd="undo" data-val="" title="되돌리기" aria-label="되돌리기">↶</button>
             <button type="button" class="ebar__btn" data-cmd="redo" data-val="" title="다시 실행" aria-label="다시 실행">↷</button>
         </div>
-        <div class="editor__body post__body" id="editorBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"
-             data-placeholder="본문을 입력하세요. 사진은 툴바의 [사진] 버튼, 복사 · 붙여넣기, 끌어다 놓기로 넣을 수 있어요."></div>
+        <div class="editor__bodywrap">
+          <div class="editor__body post__body" id="editorBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"
+               data-placeholder="본문을 입력하세요. 사진은 툴바의 [사진] 버튼, 복사 · 붙여넣기, 끌어다 놓기로 넣을 수 있어요. 넣은 사진을 클릭하면 왼쪽 · 가운데 · 오른쪽 배치를 고를 수 있어요."></div>
+          <div class="imgbar" id="imgBar" role="toolbar" aria-label="사진 배치" hidden>
+            <button type="button" data-al="left" title="왼쪽에 배치">왼쪽</button>
+            <button type="button" data-al="center" title="가운데 배치">가운데</button>
+            <button type="button" data-al="right" title="오른쪽에 배치">오른쪽</button>
+            <span class="imgbar__sep" aria-hidden="true"></span>
+            <button type="button" data-al="del" title="사진 지우기">삭제</button>
+          </div>
+        </div>
 
         <div class="editor__meta">
           <label class="field"><span>목록에 보일 요약 (비우면 본문 앞부분)</span><textarea id="editorDesc" maxlength="160"></textarea></label>
@@ -160,8 +170,8 @@
   <p class="admin-badge admin-only">관리자 모드 <button type="button" class="js-admin">로그아웃</button></p>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-  <script src="js/data.js?v=18"></script>
-  <script src="js/common.js?v=18"></script>
-  <script src="js/post.js?v=18"></script>
+  <script src="js/data.js?v=19"></script>
+  <script src="js/common.js?v=19"></script>
+  <script src="js/post.js?v=19"></script>
 </body>
 </html>

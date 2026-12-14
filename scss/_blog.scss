@@ -58,7 +58,11 @@
   ul { list-style: disc; } ol { list-style: decimal; }
   blockquote { padding: 20px 24px; border-left: 4px solid $c-tool; background: $c-paper; border-radius: 0 $radius-sm $radius-sm 0; color: $c-ink-2; }
   hr { border: 0; height: 1px; background: $c-line; margin-block: 2.4em; }
-  img { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: $radius-sm; }
+  img { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: $radius-sm;
+    // 사진 배치 — class 없는 예전 사진은 가운데
+    &.img-left { margin-inline: 0 auto; }
+    &.img-right { margin-inline: auto 0; }
+  }
   @include bp(md) { margin-top: 32px; font-size: 17px; h2 { font-size: 25px; } h3 { font-size: 20px; } }
 }
 
@@ -133,9 +137,22 @@
   &:focus { outline: none; border-color: $c-ink; box-shadow: 0 0 0 3px rgba($c-tool, .55); }
   &:empty::before { content: attr(data-placeholder); color: rgba($c-ink, .35); pointer-events: none; }
   &.is-drop { border-style: dashed; border-color: $c-coding; background: rgba($c-coding, .05); }
-  img { cursor: default; }
+  img { cursor: pointer; }
+  img.is-picked { outline: 3px solid $c-ink; outline-offset: 3px; }
   @include bp(md) { padding: 20px 18px 36px; min-height: 320px; }
 }
+.editor__bodywrap { position: relative; }
+// 사진을 클릭하면 사진 위에 뜨는 배치 막대
+.imgbar {
+  position: absolute; z-index: 15; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
+  padding: 4px; border-radius: 999px; background: $c-ink; box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+  &[hidden] { display: none; }
+  button { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #F2EDE4; white-space: nowrap;
+    &:hover { background: rgba(#fff, .12); }
+    &.is-on { background: $c-tool; color: $c-ink; }
+  }
+}
+.imgbar__sep { width: 1px; height: 16px; margin-inline: 4px; background: rgba(#fff, .25); }
 .editor__meta { margin-top: 32px; display: grid; gap: 20px; }
 .editor__usage { margin-top: 12px; font-size: 13px; color: $c-ink-2; &.is-warn { color: #B33500; font-weight: 600; } }
 

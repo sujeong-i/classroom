@@ -2720,6 +2720,12 @@ a:hover .thumb code, a:hover .thumb img {
   margin-inline: auto;
   border-radius: 12px;
 }
+.post__body img.img-left {
+  margin-inline: 0 auto;
+}
+.post__body img.img-right {
+  margin-inline: auto 0;
+}
 @media (max-width: 768px) {
   .post__body {
     margin-top: 32px;
@@ -3027,13 +3033,59 @@ a:hover .thumb code, a:hover .thumb img {
   background: rgba(59, 91, 255, 0.05);
 }
 .editor__body img {
-  cursor: default;
+  cursor: pointer;
+}
+.editor__body img.is-picked {
+  outline: 3px solid #1C1C1C;
+  outline-offset: 3px;
 }
 @media (max-width: 768px) {
   .editor__body {
     padding: 20px 18px 36px;
     min-height: 320px;
   }
+}
+
+.editor__bodywrap {
+  position: relative;
+}
+
+.imgbar {
+  position: absolute;
+  z-index: 15;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #1C1C1C;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+.imgbar[hidden] {
+  display: none;
+}
+.imgbar button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #F2EDE4;
+  white-space: nowrap;
+}
+.imgbar button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.imgbar button.is-on {
+  background: #C6F432;
+  color: #1C1C1C;
+}
+
+.imgbar__sep {
+  width: 1px;
+  height: 16px;
+  margin-inline: 4px;
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .editor__meta {

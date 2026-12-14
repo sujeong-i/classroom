@@ -309,10 +309,62 @@ $(function () {
   }
   $(document).on('selectionchange', saveRange);
 
+  /* ---------- 사진 배치 (왼쪽 · 가운데 · 오른쪽) ----------
+   * 사진을 클릭하면 위에 작은 막대가 뜨고, 고른 배치는 img 의 class(img-left / img-center / img-right)로 저장
+   * class 가 없는 예전 사진은 가운데 */
+  var picked = null, $imgBar = $('#imgBar');
+  function alignOf(img) { var m = /\bimg-(left|center|right)\b/.exec(img.className); return m ? m[1] : 'center'; }
+  function setAlign(img, al) { $(img).removeClass('img-left img-center img-right').addClass('img-' + al); dirty = true; }
+  function placeBar() {
+    if (!picked || !body.contains(picked)) { unpick(); return; }
+    var w = $imgBar.parent()[0].getBoundingClientRect(), r = picked.getBoundingClientRect();
+    $imgBar.prop('hidden', false).css({ top: Math.max(8, r.top - w.top + 10), left: r.left - w.left + r.width / 2 });
+    $imgBar.find('[data-al]').removeClass('is-on').attr('aria-pressed', 'false')
+      .filter('[data-al="' + alignOf(picked) + '"]').addClass('is-on').attr('aria-pressed', 'true');
+  }
+  function pick(img) { unpick(); picked = img; $(img).addClass('is-picked'); placeBar(); }
+  function unpick() { if (picked) $(picked).removeClass('is-picked'); picked = null; $imgBar.prop('hidden', true); }
+  // 선택 범위 · 커서 줄에 있는 사진 (사진만 있는 줄에 커서를 두고 정렬 버튼을 눌러도 적용)
+  function imgsInSel() {
+    var r = savedRange; if (!r) return [];
+    if (!r.collapsed) return $(body).find('img').filter(function () { return r.intersectsNode(this); }).get();
+    var n = r.startContainer, blk = $(n.nodeType === 1 ? n : n.parentNode).closest('p, div, h2, h3, li, figure', body)[0];
+    return blk && blk !== body && !$.trim($(blk).text().replace(/[\u00a0\u200b]/g, '')) ? $(blk).find('img').get() : [];
+  }
+  $body.on('click', 'img', function () { pick(this); });
+  $(document).on('mousedown', function (e) {
+    if (picked && e.target !== picked && !$(e.target).closest('#imgBar, .ebar').length) unpick();
+  });
+  $body.on('keydown', function (e) {
+    if (!picked) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $imgBar.find('[data-al="del"]').trigger('click'); return; }
+    unpick();
+  });
+  $body.on('input', function () { if (picked) placeBar(); });
+  $(window).on('resize', function () { if (picked) placeBar(); });
+  $imgBar.on('mousedown', 'button', function (e) { e.preventDefault(); });
+  $imgBar.on('click', 'button', function () {
+    if (!picked) return;
+    var al = $(this).data('al');
+    if (al === 'del') {
+      var img = picked, p = img.parentNode; unpick();
+      if (p !== body && $(p).find('img').length === 1 && !$.trim($(p).text())) $(p).remove(); else $(img).remove();
+      dirty = true; usage(); return;
+    }
+    setAlign(picked, al); placeBar();
+  });
+
   // 툴바
   $('.ebar').on('mousedown', 'button', function (e) { e.preventDefault(); });
   $('.ebar').on('click', 'button[data-cmd]', function () {
     var cmd = $(this).data('cmd'), val = $(this).data('val') || null;
+    // 정렬 버튼: 사진을 골랐거나 사진만 있는 줄이면 사진 배치를 바꾼다
+    var jm = /^justify(Left|Center|Right)$/.exec(cmd);
+    if (jm) {
+      var imgs = picked ? [picked] : imgsInSel();
+      $.each(imgs, function (_, im) { setAlign(im, jm[1].toLowerCase()); });
+      if (picked) { placeBar(); return; }
+    }
     restoreRange();
     if (cmd === 'createLink') {
       var u = CA.safeUrl(window.prompt('연결할 주소 (https://…)', 'https://'));
