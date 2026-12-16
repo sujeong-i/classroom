@@ -1,6 +1,6 @@
 /* CLASS ARCHIVE — 사이트에 보이는 글 목록 (관리자 화면에서 [발행]하면 자동으로 고쳐져요. 직접 고치지 마세요) */
 window.SITE_CONTENT = {
- "updated": "2026-12-14T14:49:36.320Z",
+ "updated": "2026-12-16T00:39:47.010Z",
  "posts": [
   {
    "id": "pmxlrno7gw6be",
@@ -336,19 +336,6 @@ window.SITE_CONTENT = {
   }
  ],
  "drills": [
-  {
-   "id": "d-js-1",
-   "cats": [
-    "js"
-   ],
-   "title": "버튼을 누르면 메뉴가 열리고 닫히게 만들기",
-   "desc": "jQuery 의 click 과 toggleClass 로 햄버거 메뉴를 여닫아 보세요.",
-   "date": "2026-12-11",
-   "body": "<h2>문제</h2><p>아래 조건에 맞게 <b>메뉴 열기 버튼</b>을 만들어 보세요.</p><ol><li>버튼을 누르면 nav 에 is-open 클래스가 붙는다</li><li>한 번 더 누르면 is-open 이 빠진다</li><li>is-open 일 때만 메뉴가 보이도록 CSS 를 쓴다</li></ol><p>힌트: <b>toggleClass</b> 를 찾아보세요.</p>",
-   "answerHtml": "<button class=\"menu-btn\">메뉴</button>\n<nav class=\"gnb\">\n  <a href=\"#\">소개</a>\n  <a href=\"#\">자료실</a>\n  <a href=\"#\">문의</a>\n</nav>",
-   "answerCss": ".gnb { display: none; margin-top: 12px; }\n.gnb.is-open { display: flex; gap: 16px; }\n.menu-btn { padding: 8px 16px; }",
-   "answerJs": "$(\".menu-btn\").on(\"click\", function () {\n  $(\".gnb\").toggleClass(\"is-open\");\n});"
-  },
   {
    "id": "d-web-1",
    "cats": [
