@@ -1,7 +1,25 @@
 /* CLASS ARCHIVE — 사이트에 보이는 글 목록 (관리자 화면에서 [발행]하면 자동으로 고쳐져요. 직접 고치지 마세요) */
 window.SITE_CONTENT = {
- "updated": "2026-12-18T05:47:55.335Z",
+ "updated": "2026-12-18T06:26:34.025Z",
  "posts": [
+  {
+   "id": "pmxsluuv806hq",
+   "cats": [
+    "web"
+   ],
+   "title": "cj프레시웨이-고객상담센터 아이템",
+   "body": "<h2>버튼에게 padding이 적용되도록 하기&nbsp;</h2><ul><li><font style=\"color:#e0451b\">align-items: flex-start;</font></li></ul><p><img src=\"uploads/posts/pmxsluuv806hq/img-2k7yrtjdk.jpg\" alt=\"\"></p>",
+   "url": "",
+   "desc": "버튼에게 padding이 적용되도록 하기 align-items: flex-start;",
+   "descManual": false,
+   "date": "2026-12-18",
+   "cohort": "c261203",
+   "preview": "",
+   "codeHtml": "<div class=\"list\">\n    <div class=\"item\">\n        <div>\n            <img src=\"image/icon-04.png\" alt=\"\">\n            <strong>고객의 소리</strong>                \n        </div>\n        <div class=\"button\">\n            <a href=\"#\">상담하기</a>\n        </div><!-- .button -->\n    </div><!-- .item -->\n\n    <div class=\"item\">\n        <div>\n            <img src=\"image/icon-04.png\" alt=\"\">\n            <strong>고객의 소리</strong>                \n        </div>\n        <div class=\"button\">\n            <a href=\"#\">소비자 분쟁해결 기준</a>\n        </div><!-- .button -->\n    </div><!-- .item -->\n\n</div><!-- .list -->",
+   "codeCss": ".list .item {\n    width: 410px;\n    height: 270px;\n    background-color: antiquewhite;\n    border-radius: 20px;\n    margin: 10px;\n    padding: 30px;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    align-items: flex-start;\n}\n.list .item img {\n    display: block;\n}\n.list .item div {\n    /* background-color: blue; */\n}\n.list .item .button {\n    border: 1px solid #ccc;\n    height: 50px;\n    padding: 0 32px;\n    line-height: 50px;\n}",
+   "codeJs": "",
+   "_ts": 1797575191749
+  },
   {
    "id": "pmxio3d9qgwtb",
    "cats": [
