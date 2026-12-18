@@ -1,7 +1,40 @@
 /* CLASS ARCHIVE — 사이트에 보이는 글 목록 (관리자 화면에서 [발행]하면 자동으로 고쳐져요. 직접 고치지 마세요) */
 window.SITE_CONTENT = {
- "updated": "2026-12-18T00:51:01.871Z",
+ "updated": "2026-12-18T05:47:55.335Z",
  "posts": [
+  {
+   "id": "pmxio3d9qgwtb",
+   "cats": [
+    "web"
+   ],
+   "title": "스타일 초기값",
+   "body": "<div><div><font style=\"color:#800000\">스타일 작성 시 태그들이 가지는 여백, 색상, 블릿 등을 초기화합니다.&nbsp;</font></div><div><font style=\"color:#800000\"><br></font></div><div style=\"color:rgb(0, 0, 0)\"><span style=\"color:#800000\">&nbsp; &nbsp; &nbsp; *</span> {</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#e50000\">margin</span>: <span style=\"color:#098658\">0</span>;</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#e50000\">padding</span>: <span style=\"color:#098658\">0</span>;</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#e50000\">box-sizing</span>: <span style=\"color:#0451a5\">border-box</span>;</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; }</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#800000\">a</span> {</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#e50000\">text-decoration</span>: <span style=\"color:#0451a5\">none</span>;</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#e50000\">color</span>: <span style=\"color:#0451a5\">inherit</span>;</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#008000\">/* inherit -&gt; 부모값 가져오기 */</span></div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; }</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#800000\">li</span> {</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span style=\"color:#e50000\">list-style</span>: <span style=\"color:#0451a5\">none</span>;</div><div style=\"color:rgb(0, 0, 0)\">&nbsp; &nbsp; &nbsp; &nbsp; }</div></div>",
+   "url": "",
+   "desc": "스타일 작성 시 태그들이 가지는 여백, 색상, 블릿 등을 초기화합니다. * { margin: 0; padding: 0; box-sizing: border-box; } a { text-decorati…",
+   "descManual": false,
+   "date": "2026-12-11",
+   "cohort": "c261203",
+   "preview": "",
+   "_ts": 1797572869933
+  },
+  {
+   "id": "pmxioa8nfhrro",
+   "cats": [
+    "practice"
+   ],
+   "title": "대한민국 구석구석",
+   "body": "<h3><b>01-대한민국구석구석-여행소식</b></h3><p><img src=\"uploads/posts/pmxioa8nfhrro/img-1h6skx2lk0.jpg\" alt=\"\"></p><h3><b>02-대한민국구석구석-이벤트</b></h3><p><img src=\"uploads/posts/pmxioa8nfhrro/img-1kru56i1x2k.jpg\" alt=\"\"></p><h3>03-대한민국구석구석-진행중</h3><p><img src=\"uploads/posts/pmxioa8nfhrro/img-1uxm3522oac.jpg\" alt=\"\"></p><ul><li>컨테이너 크기 1280px</li><li>전체 섹션 그룹 후 타이틀,&nbsp; 리스트 영역 그룹화하기</li><li>같은 방향, 관련된 요소 및 정보들을 그룹화하여 진행</li><li>링크가 필요한 곳은 a태그 추가</li><li>section, list, item</li></ul><p></p>",
+   "url": "",
+   "desc": "01-대한민국구석구석-여행소식02-대한민국구석구석-이벤트03-대한민국구석구석-진행중컨테이너 크기 1280px전체 섹션 그룹 후 타이틀, 리스트 영역 그룹화하기같은 방향, 관련된 요소 및 정보들을 그…",
+   "descManual": false,
+   "date": "2026-12-11",
+   "cohort": "c261203",
+   "preview": "",
+   "fileUrl": "uploads/posts/pmxioa8nfhrro/file-i82gf315dnk.zip",
+   "fileName": "image.zip",
+   "fileSize": 1447944,
+   "_ts": 1797572869930
+  },
   {
    "id": "pmxlrno7gw6be",
    "cats": [
