@@ -1,6 +1,6 @@
 /* CLASS ARCHIVE — 사이트에 보이는 글 목록 (관리자 화면에서 [발행]하면 자동으로 고쳐져요. 직접 고치지 마세요) */
 window.SITE_CONTENT = {
- "updated": "2026-12-18T00:49:50.770Z",
+ "updated": "2026-12-18T00:50:14.169Z",
  "posts": [
   {
    "id": "pmxlrno7gw6be",
@@ -395,7 +395,8 @@ window.SITE_CONTENT = {
    "cat": "폰트 · 리소스",
    "name": "Google Fonts",
    "url": "https://fonts.google.com/",
-   "memo": "영문 폰트는 웨이트 대비로 골라보기"
+   "memo": "영문 폰트 골라보기",
+   "_ts": 1797555012614
   },
   {
    "id": "r6",
