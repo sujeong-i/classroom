@@ -1,6 +1,6 @@
 /* CLASS ARCHIVE — 사이트에 보이는 글 목록 (관리자 화면에서 [발행]하면 자동으로 고쳐져요. 직접 고치지 마세요) */
 window.SITE_CONTENT = {
- "updated": "2026-12-18T00:50:36.276Z",
+ "updated": "2026-12-18T00:51:01.871Z",
  "posts": [
   {
    "id": "pmxlrno7gw6be",
@@ -322,16 +322,6 @@ window.SITE_CONTENT = {
    "title": "Material Design 3",
    "url": "https://m3.material.io/",
    "desc": "구글의 디자인 시스템. 컬러 · 타이포 · 컴포넌트 규칙을 체계적으로 볼 수 있어요.",
-   "date": "2026-12-09"
-  },
-  {
-   "id": "o-design-2",
-   "cats": [
-    "design"
-   ],
-   "title": "Figma 도움말 센터",
-   "url": "https://help.figma.com/",
-   "desc": "오토 레이아웃, 컴포넌트, 변수 등 기능별 공식 설명서.",
    "date": "2026-12-09"
   }
  ],
